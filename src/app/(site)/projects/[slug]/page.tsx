@@ -1,0 +1,31 @@
+import { ViewTransition } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { findProject, listProjects } from "@/models/server/projects";
+import { presentProject } from "@/presenters/project";
+import { ButtonLink, Sample } from "@/views/bits";
+import { ProjectCard } from "@/views/project-card";
+
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const p = findProject((await params).slug);
+  return p ? { title: p.name, description: p.summary, alternates: { canonical: `/projects/${p.slug}` }, openGraph: { images: [p.photo] } } : {};
+}
+export default async function Page({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params, found = findProject(slug);
+  if (!found) notFound();
+  const p = presentProject(found), all = listProjects(), at = all.findIndex((x) => x.slug === slug);
+  const more = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 3).map(presentProject);
+  return (
+    <>
+      <article className="wrap grid gap-8 pt-6 pb-16 lg:grid-cols-[7fr_5fr] lg:gap-16 lg:pt-10 lg:pb-24">
+        <ViewTransition name={`photo-${p.slug}`} share="morph" default="none"><div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-secondary"><Image src={p.photo} alt={`${p.name}, ${p.line}`} fill sizes="(min-width: 1024px) 58vw, 100vw" preload className="object-cover" /></div></ViewTransition>
+        <div className="flex flex-col justify-center"><h1 className="title-1">{p.name}</h1><p className="mt-4 text-lg text-muted-foreground">{p.summary}</p>
+          <dl className="mt-6 divide-y border-y">{p.facts.map(([k, v]) => <div key={k} className="flex justify-between gap-6 py-4"><dt className="text-muted-foreground">{k}</dt><dd className="text-right">{v}</dd></div>)}</dl>{p.sample && <p className="mt-4"><Sample /></p>}
+          <ButtonLink href={`/contact?type=${encodeURIComponent(p.type)}`} className="mt-7 self-start">Start a similar project</ButtonLink></div>
+      </article>
+      {more.length > 0 && <section className="wrap pb-20"><div className="mb-6 flex items-baseline justify-between lg:mb-8"><h2 className="title-2">More projects</h2><Link href="/projects" className="textlink">All projects</Link></div><div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <ProjectCard key={m.slug} p={m} className="sm:max-lg:[&:nth-child(3)]:hidden" />)}</div></section>}
+    </>
+  );
+}

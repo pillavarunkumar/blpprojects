@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-albert);
+  --font-heading: var(--font-gilda);
+  --color-honey: var(--honey);
+  --color-heading: var(--heading);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Soft, light palette: warm white and sand, with cool sage and a quiet slate for text. */
+:root {
+  --background: #fcfbf8;
+  --foreground: #35434a;
+  --heading: #26343b;
+  --card: #ffffff;
+  --card-foreground: #3b4a50;
+  --popover: #ffffff;
+  --popover-foreground: #3b4a50;
+  --primary: #54727a;
+  --primary-foreground: #ffffff;
+  --secondary: #e3ecea;
+  --secondary-foreground: #3b4a50;
+  --muted: #eef3f2;
+  --muted-foreground: #5d6b70;
+  --accent: #f3eee4;
+  --accent-foreground: #3b4a50;
+  --destructive: #a8483f;
+  --border: #e0e5e2;
+  --input: #a9b8b9;
+  --ring: #7f9ca2;
+  --honey: #dcc48c;
+  --radius: 0.625rem;
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  html { scroll-padding-top: 6rem; }
+  body { font-size: 1rem; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; color: var(--heading); font-variant-ligatures: none; line-height: 1.12; text-wrap: balance; letter-spacing: -0.015em; }
+  button:not(:disabled), [role="tab"], summary { cursor: pointer; }
+}
+@utility wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; @media (width >= 48rem) { width: min(100% - 6rem, 72rem); } }
+@utility title-1 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em; }
+@utility title-2 { font-size: clamp(1.6rem, 2.4vw, 2.15rem); }
+/* Small headings and prices use the text face: it stays crisp where the display face gets thin. */
+@utility title-3 { font-family: var(--font-albert); font-size: 1.125rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+@utility price { font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--heading); }
+@utility section { padding-block: clamp(3.25rem, 6vw, 5.5rem); }
+@utility textlink { text-decoration: underline; text-decoration-color: var(--honey); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; &:hover { text-decoration-color: currentColor; } }
+
+/* Headline rises into place, word by word, once on load. */
+.rise > span { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.rise > span > span { display: inline-block; animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 80ms); }
+@keyframes rise { from { transform: translateY(110%); } }
+@keyframes drift { from { scale: 1.09; } to { scale: 1; } }
+/* The opening photo is revealed once, on load. */
+@keyframes hero-open { from { clip-path: inset(0 0 100% 0); } }
+.hero-open { animation: hero-open 1.2s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.drift { animation: drift 7s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+
+/* Photos open and settle as they scroll into view. Browsers without support simply show them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .unveil { animation: unveil linear both; animation-timeline: view(); animation-range: entry 5% cover 38%; }
+    .unveil > img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    .float-slow { animation: float linear both; animation-timeline: view(); }
+  }
+}
+@keyframes unveil { from { clip-path: inset(14% 9% 0 9% round 1.75rem); } to { clip-path: inset(0 round var(--radius)); } }
+@keyframes settle { from { scale: 1.18; } to { scale: 1; } }
+@keyframes float { from { translate: 0 60px; } to { translate: 0 -60px; } }
+
+/* A project photo grows from its card into the project page. */
+::view-transition-group(.morph) { animation-duration: 550ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+@media (prefers-reduced-motion: reduce) {
+
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition-duration: 0.01ms !important; }
+}
+@media print { header, footer, .no-print { display: none !important; } }
