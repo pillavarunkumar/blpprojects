@@ -19,4 +19,9 @@ const FIRST: readonly (readonly [name: string, work: string, text: string])[] = 
   ["Vijayawada client", "Private employee", "Good experience with BLP Luxury Projects. We liked their interior designs and the way the work turned out. Would definitely consider them again."],
   ["Anakapalli client", "Electrical Department employee", "Got our interior work done by BLP. The designs were good and the final finishing looked nice. Overall, a satisfying experience."],
 ];
-export const FIRST_REVIEWS: Review[] = FIRST.map(([name, place, text], i) => ({ id: `first-${i + 1}`, name, place, text, stars: 0 }));
+const PHOTOS: Record<string, string> = {
+  "Dr. Malla Vijay Prasad Garu": "/clients/malla-vijay-prasad.jpg",
+  "Ganesh Reddy Garu": "/clients/ganesh-reddy.jpg",
+  "Adari Santosh Kumar Garu": "/clients/adari-santosh-kumar.jpg",
+};
+export const FIRST_REVIEWS: Review[] = FIRST.map(([name, place, text], i) => ({ id: `first-${i + 1}`, name, place, text, stars: 0, photo: PHOTOS[name] }));
