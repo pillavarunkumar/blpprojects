@@ -24,7 +24,7 @@ Colors and motion are in `src/app/globals.css`.
 Two ways to keep enquiries, uploads, settings and projects:
 
 - **Vercel with a Postgres database, such as Neon.** Connect the database to the project, which adds `DATABASE_URL`, then add `ADMIN_PASSWORD`. Tables are made on the first visit.
-- **A server with its own disk.** Needs Node 22.13 or newer. Back up the `data` folder.
+- **A server with its own disk.** Needs Node 22, version 22.13 or newer. Back up the `data` folder.
 
 | Setting | Use |
 | --- | --- |
