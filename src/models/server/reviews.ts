@@ -1,4 +1,5 @@
 import "server-only";
+import { FIRST_REVIEWS } from "../client-reviews";
 import { putReview, type Review } from "../review";
 import { getSetting, savedStudio, setSetting } from "./settings";
 
@@ -7,7 +8,7 @@ export async function savedReviews(): Promise<Review[]> {
   const list = await getSetting<Review[] | null>("reviews", null);
   if (list) return list;
   const { review, reviewBy } = await savedStudio();
-  return review ? [{ id: "first", text: review, name: reviewBy || "BLP client", place: "", stars: 0 }] : [];
+  return review ? [{ id: "first", text: review, name: reviewBy || "BLP client", place: "", stars: 0 }, ...FIRST_REVIEWS] : FIRST_REVIEWS;
 }
 /** For the website, which still opens if the database cannot be reached. */
 export const listReviews = () => savedReviews().catch((e: Error): Review[] => { console.error("Reviews not read:", e.message); return []; });
