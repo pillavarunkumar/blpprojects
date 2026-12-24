@@ -37,6 +37,7 @@ Two ways to keep enquiries, uploads, settings and projects:
 On Vercel without a database, the site shows its built-in projects, the contact form sends details by WhatsApp only, and the admin is off. If a database cannot be reached, the pages still open and enquiries go by WhatsApp.
 
 `npm start` only answers on this computer. On a server, run `npx next start -H 0.0.0.0`.
+Client reviews are added in the admin and show on the home page. Only add real ones, with the client’s permission.
 Enquiries are saved in the admin. With a WhatsApp number in Studio details, the visitor also gets a ready-written WhatsApp message to send. Nothing is emailed.
 
 ## Photo sources

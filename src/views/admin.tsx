@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { login, storeProject } from "@/app/admin/actions";
+import { login, storeProject, storeReview } from "@/app/admin/actions";
 import { DISCIPLINES, SECTORS, type Project } from "@/models/project";
+import { RATINGS, ratingOf, type Review } from "@/models/review";
 import { Choice } from "./controls";
 import { shrinkPhoto } from "./shrink";
 
@@ -19,7 +20,7 @@ const Problem = ({ text }: { text?: string }) => <p role="alert" className="text
 
 export function AdminNav() {
   const path = usePathname();
-  return <nav aria-label="Admin" className="flex flex-wrap gap-1 lg:grid">{[["enquiries", "Enquiries"], ["projects", "Projects"], ["studio", "Studio details"]].map(([k, l]) => <Link key={k} href={`/admin/${k}`} aria-current={path.startsWith(`/admin/${k}`) ? "page" : undefined} className="rounded-xl px-4 py-2.5 transition-colors hover:bg-secondary aria-[current]:bg-secondary aria-[current]:font-medium">{l}</Link>)}</nav>;
+  return <nav aria-label="Admin" className="flex flex-wrap gap-1 lg:grid">{[["enquiries", "Enquiries"], ["projects", "Projects"], ["reviews", "Reviews"], ["studio", "Studio details"]].map(([k, l]) => <Link key={k} href={`/admin/${k}`} aria-current={path.startsWith(`/admin/${k}`) ? "page" : undefined} className="rounded-xl px-4 py-2.5 transition-colors hover:bg-secondary aria-[current]:bg-secondary aria-[current]:font-medium">{l}</Link>)}</nav>;
 }
 export function LoginForm() {
   const [state, action, busy] = useActionState(login, {});
@@ -44,6 +45,18 @@ export function ProjectForm({ p }: { p: Omit<Project, "id" | "slug"> & { id: num
       <label className="grid gap-2 font-medium">{p.photo ? "Replace the photo" : "Photo"}<Input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onChange={(e) => void shrinkPhoto(e.target, 3840)} className="h-auto py-3 font-normal" /><span className="font-normal text-muted-foreground">JPG, PNG or WebP. Large photos are made smaller for you.</span></label>
       <Tick label="Show on the website" name="published" on={!!p.published} /><Tick label="Label as a sample project" name="sample" on={!!p.sample} />
       <Problem text={state.error} /><Button type="submit" disabled={busy} className="justify-self-start">{busy ? "Saving project" : "Save project"}</Button>
+    </form>
+  );
+}
+export function ReviewForm({ r }: { r: Review | null }) {
+  const [state, action, busy] = useActionState(storeReview.bind(null, r?.id ?? null), {});
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); startTransition(() => action(d)); }} className="grid max-w-3xl gap-6">
+      <label className="grid gap-2 font-medium">What the client said<Textarea name="text" defaultValue={r?.text} required maxLength={600} className="min-h-32 py-3 font-normal" /></label>
+      <div className="grid gap-6 sm:grid-cols-2"><Field label="Client name" name="name" defaultValue={r?.name} required maxLength={80} /><Field label="Place or project (optional)" name="place" defaultValue={r?.place} maxLength={80} /></div>
+      <div className="sm:max-w-xs"><Choice label="Rating the client gave" name="rating" options={RATINGS} defaultValue={ratingOf(r?.stars ?? 0)} /></div>
+      <Tick label="These are the client’s own words, and they agreed to show them" name="agreed" on={!!r} />
+      <Problem text={state.error} /><Button type="submit" disabled={busy} className="justify-self-start">{busy ? "Saving review" : "Save review"}</Button>
     </form>
   );
 }

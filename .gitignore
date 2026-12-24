@@ -42,3 +42,6 @@ next-env.d.ts
 
 # database, uploads and photos added in the admin
 /data
+
+# Client photos stay private until each client agrees
+/public/clients

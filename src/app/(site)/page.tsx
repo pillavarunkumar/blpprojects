@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { listProjects } from "@/models/server/projects";
-import { getStudio } from "@/models/server/settings";
+import { listReviews } from "@/models/server/reviews";
 import { presentProject } from "@/presenters/project";
 import { Invite, Photo } from "@/views/bits";
 import { Faq } from "@/views/faq";
 import { Hero } from "@/views/hero";
 import { ProjectCard } from "@/views/project-card";
 import { QuickStart } from "@/views/quick-start";
+import { Reviews } from "@/views/reviews";
 import { Rooms } from "@/views/rooms";
 import { ServicePanels } from "@/views/services-panels";
 import { Steps } from "@/views/steps";
@@ -17,7 +18,7 @@ const CHANGE = [
   ["After", "/photos/blp-living-4k.jpg", "The same hall with a sofa, wood shelves and a lit ceiling"],
 ];
 export default async function Home() {
-  const [found, studio] = await Promise.all([listProjects(), getStudio()]), projects = found.map(presentProject);
+  const [found, reviews] = await Promise.all([listProjects(), listReviews()]), projects = found.map(presentProject);
   // Shows projects the opening slideshow has not just shown, once there are enough.
   const [a, b, c] = projects.length > 4 ? projects.slice(2) : projects;
   return (
@@ -37,10 +38,10 @@ export default async function Home() {
       <section className="section bg-accent"><div className="wrap"><QuickStart /></div></section>
       <section className="wrap section"><h2 className="title-2 mb-6 lg:mb-8">Before and after</h2>
         <div className="grid gap-5 sm:grid-cols-2">{CHANGE.map(([label, src, alt]) => <figure key={label} className="relative"><Photo src={src} alt={alt} sizes="(min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" /><figcaption className="absolute bottom-4 left-4 rounded-full bg-background px-4 py-1.5">{label}</figcaption></figure>)}</div>
-        {studio.review && <blockquote className="mt-5 rounded-2xl bg-muted p-6 md:p-10"><p className="title-2 max-w-[40ch] font-heading leading-[1.25] text-balance text-heading">“{studio.review}”</p>{studio.reviewBy && <footer className="mt-4 text-muted-foreground">{studio.reviewBy}</footer>}</blockquote>}
       </section>
-      <section className="wrap section grid gap-8 pt-0 lg:grid-cols-[5fr_7fr] lg:gap-20"><h2 className="title-2">Good to know</h2><Faq /></section>
-      <Invite title="Tell us about your space" photo="/photos/blp-ceiling-4k.jpg" />
+      {reviews.length > 0 && <section className="section bg-muted"><div className="wrap"><Reviews reviews={reviews} /></div></section>}
+      <section className={`wrap section grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20 ${reviews.length ? "" : "pt-0"}`}><h2 className="title-2">Good to know</h2><Faq /></section>
+      <Invite title="Tell us about your space" photo="/photos/tv-wall-4k.jpg" alt="Living room with a wood panelled TV wall and soft lighting" />
     </>
   );
 }

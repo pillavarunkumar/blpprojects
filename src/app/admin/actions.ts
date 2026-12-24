@@ -1,13 +1,16 @@
 "use server";
+import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { STATUSES, wholeNumber, type Status } from "@/models/enquiry";
 import { DISCIPLINES, SECTORS } from "@/models/project";
+import { checkReview, starsOf } from "@/models/review";
 import { checkPassword, endSession, hasPassword, limited, requireAdmin, startSession } from "@/models/server/auth";
 import { SAVES } from "@/models/server/db";
 import { deleteEnquiry, enquiryById, updateEnquiry } from "@/models/server/enquiries";
 import { checkUpload, removeFile, removePhoto, saveFile } from "@/models/server/files";
 import { deleteProject, projectById, saveProject } from "@/models/server/projects";
-import { setSetting } from "@/models/server/settings";
+import { deleteReview, savedReviews, saveReview } from "@/models/server/reviews";
+import { savedStudio, setSetting } from "@/models/server/settings";
 import { socialLink } from "@/presenters/whatsapp";
 
 export type FormState = { error?: string };
@@ -56,10 +59,26 @@ export async function removeProject(id: number) {
   if (p) { await deleteProject(p.id); await removePhoto(p.photo); }
   redirect("/admin/projects?deleted=1");
 }
+export async function storeReview(id: string | null, _: FormState, d: FormData): Promise<FormState> {
+  await requireAdmin();
+  const old = id ? (await savedReviews()).find((r) => r.id === id) : undefined;
+  if (id && !old) return { error: "This review no longer exists." };
+  const r = { text: str(d, "text", 600), name: str(d, "name", 80), place: str(d, "place", 80), stars: starsOf(str(d, "rating")) };
+  const error = checkReview(r, !!d.get("agreed"));
+  if (error) return { error };
+  await saveReview({ id: id || randomBytes(6).toString("hex"), ...r, photo: old?.photo });
+  redirect("/admin/reviews?saved=1");
+}
+export async function removeReview(id: string) {
+  await requireAdmin();
+  await deleteReview(String(id));
+  redirect("/admin/reviews?deleted=1");
+}
 export async function saveStudio(d: FormData) {
   await requireAdmin();
-  const text = Object.fromEntries(["phone", "whatsapp", "email", "hours", "designLead", "buildLead", "reviewBy"].map((k) => [k, str(d, k)]));
+  const text = Object.fromEntries(["phone", "whatsapp", "email", "hours", "designLead", "buildLead"].map((k) => [k, str(d, k)]));
   const count = Object.fromEntries(["homes", "workplaces", "years"].map((k) => [k, wholeNumber(str(d, k)) ?? 0]));
-  await setSetting("studio", { ...text, instagram: socialLink("instagram", str(d, "instagram")), facebook: socialLink("facebook", str(d, "facebook")), ...count, address: str(d, "address") || "Visakhapatnam", review: str(d, "review", 400) });
+  const { review, reviewBy } = await savedStudio();
+  await setSetting("studio", { ...text, instagram: socialLink("instagram", str(d, "instagram")), facebook: socialLink("facebook", str(d, "facebook")), ...count, address: str(d, "address") || "Visakhapatnam", review, reviewBy });
   redirect("/admin/studio?saved=1");
 }

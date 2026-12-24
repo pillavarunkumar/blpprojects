@@ -6,6 +6,7 @@ import { slugify } from "../src/models/project.ts";
 import { areasFor, BROCHURES, mainService, modeOf, ROOMS, SERVICE_MENU, SERVICES } from "../src/models/content.ts";
 import { makePdf } from "../src/models/pdf.ts";
 import { brochureBlocks } from "../src/presenters/brochure.ts";
+import { checkReview, putReview, ratingOf, starsOf } from "../src/models/review.ts";
 import { enquiryMessage, showPhone, socialLink, telLink, waLink, waNumber } from "../src/presenters/whatsapp.ts";
 import { describe } from "../src/presenters/requirements.ts";
 import { presentEnquiry } from "../src/presenters/enquiry.ts";
@@ -78,4 +79,15 @@ test("the menu lists every service once", () => {
 test("a WhatsApp message without a reference does not mention one", () => {
   const text = enquiryMessage({ ref: "", request: "Requirements", name: "Asha", phone: "1", email: "", type: "Construction", location: "Visakhapatnam", details: [], budget: "", area: "", start: "", meeting: "", description: "", file: false });
   assert.ok(text.includes("Name: Asha") && !text.includes("Reference"));
+});
+
+test("reviews need real words, a name and the client's consent", () => {
+  const r = { text: "They finished on time.", name: "Asha", place: "", stars: 5 };
+  assert.equal(checkReview(r, true), null);
+  assert.ok(checkReview(r, false) && checkReview({ ...r, name: "" }, true) && checkReview({ ...r, text: "Good" }, true));
+  for (const n of [0, 1, 2, 3, 4, 5]) assert.equal(starsOf(ratingOf(n)), n);
+  assert.equal(starsOf("9 stars"), 0);
+  const a = { id: "a", ...r }, b = { id: "b", ...r };
+  assert.deepEqual(putReview([a], b).map((x) => x.id), ["b", "a"]);
+  assert.equal(putReview([b, a], { ...a, name: "Ravi" })[1].name, "Ravi");
 });
