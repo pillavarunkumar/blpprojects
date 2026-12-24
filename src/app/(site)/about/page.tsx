@@ -7,8 +7,8 @@ import { Count } from "@/views/count";
 import { ServicePanels } from "@/views/services-panels";
 export const metadata: Metadata = { title: "About", description: "BLP Luxury Projects has worked in construction for over 30 years. We build homes and interiors in and around Visakhapatnam.", alternates: { canonical: "/about" } };
 const ICONS = [HardHat, Gem, Clock3, PencilRuler, Headset];
-export default function Page() {
-  const s = getStudio();
+export default async function Page() {
+  const s = await getStudio();
   // Homes, workplaces and names come from Studio details in admin. Nothing shows until they are filled in.
   const figures = ([["Homes", s.homes], ["Workplaces", s.workplaces]] as const).filter(([, n]) => n > 0);
   const team = [[s.designLead, "Design"], [s.buildLead, "Construction"]].filter(([n]) => n);

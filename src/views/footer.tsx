@@ -34,8 +34,8 @@ function Accounts({ s }: { s: Studio }) {
   return <>{waLink(s.whatsapp) && <Account name="WhatsApp" href={waLink(s.whatsapp, HELLO)} />}<Account name="Instagram" href={s.instagram} /><Account name="Facebook" href={s.facebook} /></>;
 }
 /** The same details in a row, for the Contact page. */
-export function ContactLines() {
-  const s = getStudio();
+export async function ContactLines() {
+  const s = await getStudio();
   return <div className="mt-5 text-base text-foreground"><Reach s={s} inline />{s.hours && <p className="mt-2">{s.hours}</p>}</div>;
 }
 
@@ -44,8 +44,8 @@ const LINKS = [["/projects", "Projects"], ["/services", "Services"], ["/contact"
 function Column({ title, href, className = "", children }: { title: string; href?: string; className?: string; children: React.ReactNode }) {
   return <div className={`grid min-w-0 content-start justify-items-start gap-2 ${className}`}><h2 className="title-3 mb-2">{href ? <Link href={href} className="hover:underline">{title}</Link> : title}</h2>{children}</div>;
 }
-export function Footer() {
-  const s = getStudio();
+export async function Footer() {
+  const s = await getStudio();
   return (
     <footer className="bg-accent pt-12 pb-24 lg:pb-8">
       <div className="wrap">

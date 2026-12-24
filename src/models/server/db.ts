@@ -2,10 +2,15 @@ import "server-only";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { Pool } from "pg";
+import type { Project } from "../project";
 
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR || "data");
-/** Vercel cannot keep files, so there the site shows its built-in projects and saves nothing. */
-export const SAVES = !process.env.VERCEL;
+const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+/** With an online database, uploads are kept in it too. */
+export const ONLINE = !!PG_URL;
+/** Vercel cannot keep files. Without an online database, the site there shows its built-in projects and saves nothing. */
+export const SAVES = ONLINE || !process.env.VERCEL;
 const SEED = [
   ["the-courtyard-house", "The Courtyard House", "Hyderabad", "Residential", "Interiors", "A swing seat beside a quiet garden court.", "Teak, slate, sandstone", "courtyard-swing"],
   ["linear-house", "Linear House", "Visakhapatnam", "Residential", "Construction", "A shaded family home with a private entry.", "Concrete, teak, glass", "house"],
@@ -31,6 +36,9 @@ const OLD_SAMPLES = [
   ["garden-villa", "Mysuru", "A sheltered garden separates the guest wing from family rooms and brings daylight into the circulation spaces."],
 ];
 
+/** The same projects without a database, for when it cannot be reached. */
+export const BUILT_IN: Project[] = REAL.map((p, i) => ({ id: i + 1, slug: p[0], name: p[1], city: p[2], sector: p[3], discipline: p[4], summary: p[5], finishes: "", photo: `/photos/${p[6]}.jpg`, sample: 0, published: 1, sort: i }));
+
 function open() {
   if (SAVES) for (const d of ["uploads", "media"]) mkdirSync(path.join(/*turbopackIgnore: true*/ DATA_DIR, d), { recursive: true });
   const db = new DatabaseSync(SAVES ? path.join(/*turbopackIgnore: true*/ DATA_DIR, "blp.db") : ":memory:");
@@ -47,7 +55,8 @@ function open() {
       email TEXT NOT NULL, request TEXT NOT NULL, location TEXT NOT NULL, type TEXT NOT NULL, budget INTEGER, area INTEGER,
       start TEXT NOT NULL, meeting TEXT NOT NULL, description TEXT NOT NULL, estimate TEXT, file TEXT, filename TEXT);
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS hits (key TEXT NOT NULL, at INTEGER NOT NULL);`);
   if (db.prepare("INSERT OR IGNORE INTO settings VALUES ('seeded','1')").run().changes) {
     const add = db.prepare("INSERT INTO projects (slug,name,city,sector,discipline,summary,finishes,photo,sample,sort) VALUES (?,?,?,?,?,?,?,?,1,?)");
     SEED.forEach((p, i) => add.run(...p.slice(0, 7), `/photos/${p[7]}.jpg`, i));
@@ -83,6 +92,44 @@ function open() {
   if (db.prepare("INSERT OR IGNORE INTO settings VALUES ('real-v3','1')").run().changes) db.exec("UPDATE projects SET photo = replace(photo, '-hd.jpg', '-4k.jpg') WHERE photo LIKE '/photos/blp-%-hd.jpg'");
   return db;
 }
+
+const text = (s: string) => `'${s.replace(/'/g, "''")}'`;
+/** Safe to run every time the site starts. The lock stops two copies from setting up at once. */
+const SETUP = `
+  SELECT pg_advisory_xact_lock(724113);
+  CREATE TABLE IF NOT EXISTS projects (
+    id SERIAL PRIMARY KEY, slug TEXT UNIQUE NOT NULL, name TEXT NOT NULL, city TEXT NOT NULL, sector TEXT NOT NULL,
+    discipline TEXT NOT NULL, summary TEXT NOT NULL, finishes TEXT NOT NULL, photo TEXT NOT NULL,
+    sample INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1, sort DOUBLE PRECISION NOT NULL DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS enquiries (
+    id SERIAL PRIMARY KEY, ref TEXT UNIQUE NOT NULL, created TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'),
+    status TEXT NOT NULL DEFAULT 'New', notes TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, phone TEXT NOT NULL,
+    email TEXT NOT NULL, request TEXT NOT NULL, location TEXT NOT NULL, type TEXT NOT NULL, budget DOUBLE PRECISION, area DOUBLE PRECISION,
+    start TEXT NOT NULL, meeting TEXT NOT NULL, description TEXT NOT NULL, estimate TEXT, file TEXT, filename TEXT);
+  CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires BIGINT NOT NULL);
+  CREATE TABLE IF NOT EXISTS hits (key TEXT NOT NULL, at BIGINT NOT NULL);
+  CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, folder TEXT NOT NULL, bytes BYTEA NOT NULL);
+  WITH first AS (INSERT INTO settings VALUES ('seeded', '1') ON CONFLICT DO NOTHING RETURNING 1)
+  INSERT INTO projects (slug, name, city, sector, discipline, summary, finishes, photo, sort)
+  SELECT v.* FROM (VALUES ${BUILT_IN.map((p) => `(${[p.slug, p.name, p.city, p.sector, p.discipline, p.summary, "", p.photo].map(text).join(", ")}, ${p.sort})`).join(", ")}) AS v, first;`;
+
 // Opened on first use, and kept across hot reloads.
-const store = globalThis as unknown as { blpDb?: DatabaseSync };
-export const db = () => (store.blpDb ??= open());
+const store = globalThis as unknown as { blpDb?: DatabaseSync; blpPg?: Promise<Pool> };
+async function connect() {
+  const pool = new Pool({ connectionString: PG_URL, max: 3, idleTimeoutMillis: 5000, connectionTimeoutMillis: 8000, query_timeout: 10000 });
+  // An idle connection may be closed by the database. The next query opens a new one.
+  pool.on("error", (e) => console.error("Database connection closed:", e.message));
+  try { await pool.query(SETUP); return pool; } catch (e) { void pool.end(); throw e; }
+}
+export type Value = string | number | null | Buffer;
+/** Runs one statement, with ? for each value, and returns its rows. */
+export async function query<T>(sql: string, ...values: Value[]): Promise<T[]> {
+  if (!ONLINE) return (store.blpDb ??= open()).prepare(sql).all(...values).map((r) => ({ ...r })) as T[];
+  store.blpPg ??= connect().catch((e) => { store.blpPg = undefined; throw e; });
+  let n = 0;
+  // Postgres numbers its values, and cannot store the empty character.
+  return (await (await store.blpPg).query(sql.replace(/\?/g, () => "$" + ++n), values.map((v) => (typeof v === "string" ? v.replaceAll("\0", "") : v)))).rows as T[];
+}
+/** Database ids are whole numbers. Anything else finds nothing. */
+export const validId = (id: number) => Number.isInteger(id) && id > 0 && id < 2 ** 31;

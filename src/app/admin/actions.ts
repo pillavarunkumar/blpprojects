@@ -15,9 +15,9 @@ const str = (d: FormData, k: string, max = 200) => { const v = d.get(k); return 
 
 export async function login(_: FormState, d: FormData): Promise<FormState> {
   if (!SAVES) return { error: "The admin needs a database." };
-  if (!hasPassword()) return { error: "Create a password first." };
+  if (!(await hasPassword())) return { error: "Create a password first." };
   if (await limited("login", 8, 12, 900_000)) return { error: "Too many attempts. Wait 15 minutes and try again." };
-  if (!checkPassword(str(d, "password", 500))) return { error: "That password is not right. Try again." };
+  if (!(await checkPassword(str(d, "password", 500)))) return { error: "That password is not right. Try again." };
   await startSession();
   redirect("/admin/enquiries");
 }
@@ -25,19 +25,19 @@ export async function logout() { await endSession(); redirect("/admin/login"); }
 
 export async function saveEnquiry(id: number, d: FormData) {
   await requireAdmin();
-  const r = enquiryById(Number(id)), s = str(d, "status") as Status;
-  if (r) updateEnquiry(r.id, STATUSES.includes(s) ? s : r.status, str(d, "notes", 5000));
+  const r = await enquiryById(Number(id)), s = str(d, "status") as Status;
+  if (r) await updateEnquiry(r.id, STATUSES.includes(s) ? s : r.status, str(d, "notes", 5000));
   redirect(`/admin/enquiries/${Number(id)}?saved=1`);
 }
 export async function removeEnquiry(id: number) {
   await requireAdmin();
-  const r = enquiryById(Number(id));
-  if (r) { deleteEnquiry(r.id); await removeFile("uploads", r.file); }
+  const r = await enquiryById(Number(id));
+  if (r) { await deleteEnquiry(r.id); await removeFile("uploads", r.file); }
   redirect("/admin/enquiries?deleted=1");
 }
 export async function storeProject(id: number | null, _: FormState, d: FormData): Promise<FormState> {
   await requireAdmin();
-  const old = id ? projectById(Number(id)) : null;
+  const old = id ? await projectById(Number(id)) : null;
   if (id && !old) return { error: "This project no longer exists." };
   const pick = (k: string, list: string[]) => (list.includes(str(d, k)) ? str(d, k) : list[0]);
   const p = { name: str(d, "name", 100), city: str(d, "city", 80), sector: pick("sector", SECTORS), discipline: pick("discipline", DISCIPLINES), summary: str(d, "summary", 1000), finishes: str(d, "finishes"), sort: wholeNumber(str(d, "sort")) ?? 0, sample: d.get("sample") ? 1 : 0, published: d.get("published") ? 1 : 0, photo: old?.photo ?? "" };
@@ -46,20 +46,20 @@ export async function storeProject(id: number | null, _: FormState, d: FormData)
   if (up && "error" in up) return { error: up.error };
   if (up) { await saveFile("media", up.stored!, up.bytes!); p.photo = `/media/${up.stored}`; }
   if (!p.photo) return { error: "Add a photo of the project." };
-  saveProject(p, old?.id ?? null);
+  await saveProject(p, old?.id ?? null);
   if (up && old) await removePhoto(old.photo);
   redirect("/admin/projects?saved=1");
 }
 export async function removeProject(id: number) {
   await requireAdmin();
-  const p = projectById(Number(id));
-  if (p) { deleteProject(p.id); await removePhoto(p.photo); }
+  const p = await projectById(Number(id));
+  if (p) { await deleteProject(p.id); await removePhoto(p.photo); }
   redirect("/admin/projects?deleted=1");
 }
 export async function saveStudio(d: FormData) {
   await requireAdmin();
   const text = Object.fromEntries(["phone", "whatsapp", "email", "hours", "designLead", "buildLead", "reviewBy"].map((k) => [k, str(d, k)]));
   const count = Object.fromEntries(["homes", "workplaces", "years"].map((k) => [k, wholeNumber(str(d, k)) ?? 0]));
-  setSetting("studio", { ...text, instagram: socialLink("instagram", str(d, "instagram")), facebook: socialLink("facebook", str(d, "facebook")), ...count, address: str(d, "address") || "Visakhapatnam", review: str(d, "review", 400) });
+  await setSetting("studio", { ...text, instagram: socialLink("instagram", str(d, "instagram")), facebook: socialLink("facebook", str(d, "facebook")), ...count, address: str(d, "address") || "Visakhapatnam", review: str(d, "review", 400) });
   redirect("/admin/studio?saved=1");
 }

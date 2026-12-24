@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { login, storeProject } from "@/app/admin/actions";
 import { DISCIPLINES, SECTORS, type Project } from "@/models/project";
 import { Choice } from "./controls";
+import { shrinkPhoto } from "./shrink";
 
 export const Field = ({ label, ...p }: { label: string } & React.ComponentProps<"input">) => <label className="grid content-start gap-2 font-medium">{label}<Input className="font-normal" {...p} /></label>;
 export const Tick = ({ label, name, on }: { label: string; name: string; on: boolean }) => <label className="flex cursor-pointer items-center gap-3"><Checkbox name={name} defaultChecked={on} className="size-5" />{label}</label>;
@@ -40,7 +41,7 @@ export function ProjectForm({ p }: { p: Omit<Project, "id" | "slug"> & { id: num
       <label className="grid gap-2 font-medium">Summary<Textarea name="summary" defaultValue={p.summary} required maxLength={1000} className="min-h-28 py-3 font-normal" /></label>
       <div className="grid gap-6 sm:grid-cols-2"><Field label="Finishes" name="finishes" defaultValue={p.finishes} maxLength={200} /><Field label="Order in list" name="sort" type="number" min={0} defaultValue={p.sort} /></div>
       {p.photo && <Image src={p.photo} alt="Current photo" width={320} height={220} className="aspect-[3/2] w-80 rounded-xl object-cover" />}
-      <label className="grid gap-2 font-medium">{p.photo ? "Replace the photo" : "Photo"}<Input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="h-auto py-3 font-normal" /><span className="font-normal text-muted-foreground">JPG, PNG or WebP, up to 8 MB</span></label>
+      <label className="grid gap-2 font-medium">{p.photo ? "Replace the photo" : "Photo"}<Input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onChange={(e) => void shrinkPhoto(e.target, 3840)} className="h-auto py-3 font-normal" /><span className="font-normal text-muted-foreground">JPG, PNG or WebP. Large photos are made smaller for you.</span></label>
       <Tick label="Show on the website" name="published" on={!!p.published} /><Tick label="Label as a sample project" name="sample" on={!!p.sample} />
       <Problem text={state.error} /><Button type="submit" disabled={busy} className="justify-self-start">{busy ? "Saving project" : "Save project"}</Button>
     </form>

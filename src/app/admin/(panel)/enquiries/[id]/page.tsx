@@ -12,7 +12,7 @@ import { Choice } from "@/views/controls";
 import { removeEnquiry, saveEnquiry } from "../../../actions";
 export default async function Page({ params, searchParams }: PageProps<"/admin/enquiries/[id]">) {
   await requireAdmin();
-  const found = enquiryById(Number((await params).id));
+  const found = await enquiryById(Number((await params).id));
   if (!found) notFound();
   const r = presentEnquiry(found);
   const rows: [string, React.ReactNode][] = [["Reference", r.ref], ["Received", r.received], ["Phone", <a key="p" className="textlink" href={r.tel}>{r.phone}</a>], ...(r.email ? [["Email", <a key="e" className="textlink" href={r.mailto}>{r.email}</a>] as [string, React.ReactNode]] : []), ["Request", r.request], ...r.facts];

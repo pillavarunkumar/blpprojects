@@ -15,10 +15,11 @@ import { AREAS, LIMITS, normalise, PACKS, PROPERTIES, RATES, ROOMS_AND_FITTINGS,
 import { floorName, inr } from "@/presenters/requirements";
 import { Choice, Segmented } from "./controls";
 import { ModePhoto } from "./mode-photo";
+import { shrinkPhoto } from "./shrink";
 import { WA_KEY } from "./whatsapp-button";
 import { WhatsAppLogo } from "./whatsapp-logo";
 
-const UNSURE = "Not sure yet", LIMIT = 8 * 1024 * 1024, HINT = "JPG, PNG, WebP or PDF, up to 8 MB";
+const UNSURE = "Not sure yet", LIMIT = 4 * 1024 * 1024, HINT = "Photo or PDF, up to 4 MB";
 const RATE_NOTES = Object.fromEntries(Object.entries(RATES).map(([k, v]) => [k, inr(v)]));
 const FLOORS = Array.from({ length: LIMITS.floors[1] }, (_, i) => floorName(i + 1));
 
@@ -54,7 +55,7 @@ export function ContactForm({ start, service: asked, whatsapp, files }: { start:
       ([...form.elements].find((x) => (x as HTMLInputElement).name in e) as HTMLElement | undefined)?.focus();
     };
     const found = validateEnquiry(readEnquiry((k) => data.get(k)));
-    if (((data.get("file") as File | null)?.size ?? 0) > LIMIT) found.file = "Choose a file up to 8 MB.";
+    if (((data.get("file") as File | null)?.size ?? 0) > LIMIT) found.file = "Choose a file up to 4 MB.";
     if (Object.keys(found).length) return fail(found);
     setErrors({});
     // Opened now, while the click still counts, or browsers would block it.
@@ -100,7 +101,7 @@ export function ContactForm({ start, service: asked, whatsapp, files }: { start:
           <div className="grid gap-6 pt-1 pb-6">
             <div className="grid items-start gap-6 sm:grid-cols-2">{contact("Email", "email", { type: "email", autoComplete: "email" })}{contact("Meeting time", "meeting", { type: "datetime-local" })}</div>
             {files ? <label className="grid cursor-pointer gap-1 rounded-xl border border-dashed border-input bg-card p-4 font-medium transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring">{build ? "Add a photo of your site or building" : "Add a photo of your space"}<span className="font-normal [overflow-wrap:anywhere] text-muted-foreground">{fileNote}</span>
-              <input type="file" name="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { const f = e.target.files?.[0]; setFileNote(f ? `${f.name}, ${(f.size / 1048576).toFixed(1)} MB` : HINT); setErrors((x) => ({ ...x, file: undefined })); }} />
+              <input type="file" name="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={async (e) => { const input = e.target; if (input.files?.[0]) setFileNote("Preparing your file"); const f = await shrinkPhoto(input, 2400); setFileNote(f ? `${f.name}, ${(f.size / 1048576).toFixed(1)} MB` : HINT); setErrors((x) => ({ ...x, file: undefined })); }} />
               {errors.file && <span role="alert" className="font-normal text-destructive">{errors.file}</span>}</label> : <p className="text-muted-foreground">You can add photos in the WhatsApp chat.</p>}
           </div></details>
         <Segmented legend={build ? "Select your package (per sq ft)" : "Select your package"} name="pack" strong options={PACKS[c.mode]} value={c.pack} notes={build ? RATE_NOTES : undefined} onChange={(pack) => set({ pack })} />

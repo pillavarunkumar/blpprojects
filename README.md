@@ -21,16 +21,20 @@ Colors and motion are in `src/app/globals.css`.
 
 ## Hosting
 
-Needs Node 22.13 or newer and a disk that is kept between restarts. Back up the `data` folder: it holds enquiries, uploads and settings.
+Two ways to keep enquiries, uploads, settings and projects:
+
+- **Vercel with a Postgres database, such as Neon.** Connect the database to the project, which adds `DATABASE_URL`, then add `ADMIN_PASSWORD`. Tables are made on the first visit.
+- **A server with its own disk.** Needs Node 22.13 or newer. Back up the `data` folder.
 
 | Setting | Use |
 | --- | --- |
 | `SITE_URL` | Public address, such as https://example.com |
+| `DATABASE_URL` | Postgres address. When set, everything is kept there instead of in `data` |
 | `ADMIN_PASSWORD` | Admin password, instead of `npm run admin` |
 | `DATA_DIR` | Where data is kept. Default `data` |
 | `TRUST_PROXY=1` | Only behind your own proxy. Counts sign-in attempts per visitor |
 
-On Vercel, which keeps no files, the site shows its built-in projects. The contact form sends details by WhatsApp only, and the admin is off until a hosted database is added.
+On Vercel without a database, the site shows its built-in projects, the contact form sends details by WhatsApp only, and the admin is off. If a database cannot be reached, the pages still open and enquiries go by WhatsApp.
 
 `npm start` only answers on this computer. On a server, run `npx next start -H 0.0.0.0`.
 Enquiries are saved in the admin. With a WhatsApp number in Studio details, the visitor also gets a ready-written WhatsApp message to send. Nothing is emailed.

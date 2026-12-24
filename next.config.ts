@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   // Keeps project photos crisp. The default is 75.
   images: { qualities: [90] },
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
-  // Uploads are limited to 8 MB; this leaves room for the other form fields.
-  experimental: { serverActions: { bodySizeLimit: "9mb" } },
+  // Uploads are limited to 4 MB; this leaves room for the other form fields.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   // These pages are now part of the Contact page.
   async redirects() { return ["/estimate", "/requirements"].map((source) => ({ source, destination: "/contact", permanent: false })); },
   async headers() {

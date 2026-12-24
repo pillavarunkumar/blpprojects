@@ -9,13 +9,13 @@ import { ButtonLink, Sample } from "@/views/bits";
 import { ProjectCard } from "@/views/project-card";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const p = findProject((await params).slug);
+  const p = await findProject((await params).slug);
   return p ? { title: p.name, description: p.summary, alternates: { canonical: `/projects/${p.slug}` }, openGraph: { images: [p.photo] } } : {};
 }
 export default async function Page({ params }: PageProps<"/projects/[slug]">) {
-  const { slug } = await params, found = findProject(slug);
+  const { slug } = await params, found = await findProject(slug);
   if (!found) notFound();
-  const p = presentProject(found), all = listProjects(), at = all.findIndex((x) => x.slug === slug);
+  const p = presentProject(found), all = await listProjects(), at = all.findIndex((x) => x.slug === slug);
   const more = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 3).map(presentProject);
   return (
     <>

@@ -7,8 +7,8 @@ import { getStudio } from "@/models/server/settings";
 import { HELLO, showPhone, waLink } from "@/presenters/whatsapp";
 import { Header } from "@/views/header";
 import { QuickActions } from "@/views/quick-actions";
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  const s = getStudio(), url = SITE_URL;
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const s = await getStudio(), url = SITE_URL;
   // Tells search engines who we are and where we work.
   const about = { "@context": "https://schema.org", "@type": "GeneralContractor", name: "BLP Luxury Projects", slogan: TAGLINE, knowsAbout: SERVICES.map((x) => x.name), url, logo: new URL("/brand/logo.png", url).href, image: new URL("/photos/social.jpg", url).href,
     address: { "@type": "PostalAddress", streetAddress: s.address, addressLocality: "Visakhapatnam", addressCountry: "IN" }, areaServed: ALL_AREAS, telephone: s.phone ? showPhone(s.phone) : undefined, email: s.email || undefined, sameAs: [s.instagram, s.facebook].filter(Boolean) };

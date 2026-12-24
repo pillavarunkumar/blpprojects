@@ -22,12 +22,15 @@ export async function sendEnquiry(data: FormData): Promise<{ ref: string; whatsa
   const errors = validateEnquiry(lead), file = await checkUpload(data.get("file"), true);
   if (file && "error" in file) errors.file = file.error;
   if (Object.keys(errors).length) return { errors };
-  if (await limited("enquiry", 8, 60, 3600_000)) return { errors: { form: "We are receiving a lot of enquiries. Try again in an hour." } };
-  const upload = SAVES && file && "stored" in file ? file : null;
-  if (upload) await saveFile("uploads", upload.stored!, upload.bytes!);
-  const saved = { ...lead, start: c.start };
-  const ref = !SAVES ? "" : addEnquiry(saved, JSON.stringify(c), upload as { stored: string; name: string } | null);
-  const studio = getStudio(), whatsapp = waLink(studio.whatsapp, enquiryMessage({ ...saved, ref, area: area(c.area), details: describe(c), file: !!upload }));
+  const studio = await getStudio(), saved = { ...lead, start: c.start };
+  let ref = "", upload: { stored: string; name: string } | null = null;
+  // If saving fails, the client still gets the WhatsApp message, so the enquiry is not lost.
+  if (SAVES) try {
+    if (await limited("enquiry", 8, 60, 3600_000)) return { errors: { form: "We are receiving a lot of enquiries. Try again in an hour." } };
+    if (file && "stored" in file) { await saveFile("uploads", file.stored!, file.bytes!); upload = { stored: file.stored!, name: file.name! }; }
+    ref = await addEnquiry(saved, JSON.stringify(c), upload);
+  } catch (e) { console.error("Enquiry not saved:", (e as Error).message); upload = null; }
+  const whatsapp = waLink(studio.whatsapp, enquiryMessage({ ...saved, ref, area: area(c.area), details: describe(c), file: !!upload }));
   if (!ref && !whatsapp) return { errors: { form: `Not sent. Call us on ${studio.phone}.` } };
   return { ref, whatsapp };
 }

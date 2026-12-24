@@ -11,7 +11,7 @@ import { AdminHead } from "@/views/admin-head";
 export default async function Page({ searchParams }: PageProps<"/admin/enquiries">) {
   await requireAdmin();
   const q = await searchParams, status = STATUSES.find((s) => s === q.status) ?? "", search = typeof q.q === "string" ? q.q.trim().slice(0, 100) : "";
-  const all = listEnquiries(), rows = listEnquiries(status, search).map(presentEnquiry);
+  const [all, found] = await Promise.all([listEnquiries(), listEnquiries(status, search)]), rows = found.map(presentEnquiry);
   return (
     <><AdminHead title="Enquiries" query={q}><a href="/admin/export" className="textlink">Download as CSV</a></AdminHead>
       <nav aria-label="Filter by status" className="mb-6 flex flex-wrap gap-1.5">{["", ...STATUSES].map((s) => <Link key={s} href={s ? `/admin/enquiries?status=${encodeURIComponent(s)}` : "/admin/enquiries"} aria-current={s === status ? "true" : undefined} className="rounded-full px-4 py-2 hover:bg-muted aria-[current]:bg-secondary">{s || "All"} {s ? all.filter((r) => r.status === s).length : all.length}</Link>)}</nav>

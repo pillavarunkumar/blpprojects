@@ -16,8 +16,8 @@ const CHANGE = [
   ["Before", "/photos/blp-living-before-4k.jpg", "Bare hall with unfinished walls and a balcony opening"],
   ["After", "/photos/blp-living-4k.jpg", "The same hall with a sofa, wood shelves and a lit ceiling"],
 ];
-export default function Home() {
-  const projects = listProjects().map(presentProject), studio = getStudio();
+export default async function Home() {
+  const [found, studio] = await Promise.all([listProjects(), getStudio()]), projects = found.map(presentProject);
   // Shows projects the opening slideshow has not just shown, once there are enough.
   const [a, b, c] = projects.length > 4 ? projects.slice(2) : projects;
   return (
