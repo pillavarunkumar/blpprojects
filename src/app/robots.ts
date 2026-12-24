@@ -1,3 +1,4 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/models/site";
 export const dynamic = "force-dynamic";
-export default function robots(): MetadataRoute.Robots { return { rules: { userAgent: "*", disallow: "/admin" }, sitemap: (process.env.SITE_URL || "http://localhost:4173").replace(/\/$/, "") + "/sitemap.xml" }; }
+export default function robots(): MetadataRoute.Robots { return { rules: { userAgent: "*", disallow: "/admin" }, sitemap: SITE_URL + "/sitemap.xml" }; }

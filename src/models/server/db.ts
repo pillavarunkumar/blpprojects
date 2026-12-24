@@ -4,6 +4,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR || "data");
+/** Vercel cannot keep files, so there the site shows its built-in projects and saves nothing. */
+export const SAVES = !process.env.VERCEL;
 const SEED = [
   ["the-courtyard-house", "The Courtyard House", "Hyderabad", "Residential", "Interiors", "A swing seat beside a quiet garden court.", "Teak, slate, sandstone", "courtyard-swing"],
   ["linear-house", "Linear House", "Visakhapatnam", "Residential", "Construction", "A shaded family home with a private entry.", "Concrete, teak, glass", "house"],
@@ -30,8 +32,8 @@ const OLD_SAMPLES = [
 ];
 
 function open() {
-  for (const d of ["uploads", "media"]) mkdirSync(path.join(/*turbopackIgnore: true*/ DATA_DIR, d), { recursive: true });
-  const db = new DatabaseSync(path.join(/*turbopackIgnore: true*/ DATA_DIR, "blp.db"));
+  if (SAVES) for (const d of ["uploads", "media"]) mkdirSync(path.join(/*turbopackIgnore: true*/ DATA_DIR, d), { recursive: true });
+  const db = new DatabaseSync(SAVES ? path.join(/*turbopackIgnore: true*/ DATA_DIR, "blp.db") : ":memory:");
   db.exec(`
     PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;

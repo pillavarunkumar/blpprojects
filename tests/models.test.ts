@@ -74,3 +74,8 @@ test("the menu lists every service once", () => {
   assert.deepEqual(all.map((s) => s.label).sort(), SERVICES.map((s) => s.name).sort());
   for (const s of SERVICES) assert.ok(all.some((m) => m.href.endsWith("#" + s.id)), s.name);
 });
+
+test("a WhatsApp message without a reference does not mention one", () => {
+  const text = enquiryMessage({ ref: "", request: "Requirements", name: "Asha", phone: "1", email: "", type: "Construction", location: "Visakhapatnam", details: [], budget: "", area: "", start: "", meeting: "", description: "", file: false });
+  assert.ok(text.includes("Name: Asha") && !text.includes("Reference"));
+});

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { STATUSES, wholeNumber, type Status } from "@/models/enquiry";
 import { DISCIPLINES, SECTORS } from "@/models/project";
 import { checkPassword, endSession, hasPassword, limited, requireAdmin, startSession } from "@/models/server/auth";
+import { SAVES } from "@/models/server/db";
 import { deleteEnquiry, enquiryById, updateEnquiry } from "@/models/server/enquiries";
 import { checkUpload, removeFile, removePhoto, saveFile } from "@/models/server/files";
 import { deleteProject, projectById, saveProject } from "@/models/server/projects";
@@ -13,6 +14,7 @@ export type FormState = { error?: string };
 const str = (d: FormData, k: string, max = 200) => { const v = d.get(k); return typeof v === "string" ? v.trim().slice(0, max) : ""; };
 
 export async function login(_: FormState, d: FormData): Promise<FormState> {
+  if (!SAVES) return { error: "The admin needs a database." };
   if (!hasPassword()) return { error: "Create a password first." };
   if (await limited("login", 8, 12, 900_000)) return { error: "Too many attempts. Wait 15 minutes and try again." };
   if (!checkPassword(str(d, "password", 500))) return { error: "That password is not right. Try again." };

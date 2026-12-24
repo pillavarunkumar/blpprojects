@@ -19,7 +19,7 @@ export interface MessageParts { ref: string; request: string; name: string; phon
 export function enquiryMessage(m: MessageParts): string {
   const rows: [string, string][] = [["Name", m.name], ["Phone", m.phone], ["Email", m.email], ["Service", m.type], ["Location", m.location], ...m.details,
     ["Budget", m.budget], ["Area", m.area], ["Start", m.start], ["Meeting", m.meeting.replace("T", " ")], ["Message", m.description.slice(0, 600)], ["File", m.file ? "Uploaded on the website" : ""]];
-  return [`Hello BLP, ${m.request === "Requirements" ? "these are my requirements" : `I would like a ${m.request === "Quotation" ? "quotation" : "consultation"}`}.`, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), `Reference: ${m.ref}`].join("\n");
+  return [`Hello BLP, ${m.request === "Requirements" ? "these are my requirements" : `I would like a ${m.request === "Quotation" ? "quotation" : "consultation"}`}.`, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), ...(m.ref ? [`Reference: ${m.ref}`] : [])].join("\n");
 }
 /** Accepts a full link or a handle, and returns a safe link or nothing. */
 export function socialLink(site: "instagram" | "facebook", v: string): string {

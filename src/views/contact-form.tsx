@@ -36,7 +36,7 @@ function NumberField({ label, value, limits, onChange }: { label: string; value:
 }
 
 /** One form: how to reach the client and what they need. */
-export function ContactForm({ start, service: asked, whatsapp }: { start: Requirements; service: string; whatsapp: boolean }) {
+export function ContactForm({ start, service: asked, whatsapp, files }: { start: Requirements; service: string; whatsapp: boolean; files: boolean }) {
   const more = useRef<HTMLDetailsElement>(null);
   const router = useRouter();
   const [c, setC] = useState(start), [busy, startTransition] = useTransition();
@@ -99,9 +99,9 @@ export function ContactForm({ start, service: asked, whatsapp }: { start: Requir
         <details ref={more} className="group/more border-y "><summary className="flex list-none items-center justify-between py-3.5 font-medium outline-offset-2 [&::-webkit-details-marker]:hidden">More details (optional)<ChevronDown aria-hidden="true" className="size-5 transition-transform group-open/more:rotate-180" /></summary>
           <div className="grid gap-6 pt-1 pb-6">
             <div className="grid items-start gap-6 sm:grid-cols-2">{contact("Email", "email", { type: "email", autoComplete: "email" })}{contact("Meeting time", "meeting", { type: "datetime-local" })}</div>
-            <label className="grid cursor-pointer gap-1 rounded-xl border border-dashed border-input bg-card p-4 font-medium transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring">{build ? "Add a photo of your site or building" : "Add a photo of your space"}<span className="font-normal [overflow-wrap:anywhere] text-muted-foreground">{fileNote}</span>
+            {files ? <label className="grid cursor-pointer gap-1 rounded-xl border border-dashed border-input bg-card p-4 font-medium transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring">{build ? "Add a photo of your site or building" : "Add a photo of your space"}<span className="font-normal [overflow-wrap:anywhere] text-muted-foreground">{fileNote}</span>
               <input type="file" name="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { const f = e.target.files?.[0]; setFileNote(f ? `${f.name}, ${(f.size / 1048576).toFixed(1)} MB` : HINT); setErrors((x) => ({ ...x, file: undefined })); }} />
-              {errors.file && <span role="alert" className="font-normal text-destructive">{errors.file}</span>}</label>
+              {errors.file && <span role="alert" className="font-normal text-destructive">{errors.file}</span>}</label> : <p className="text-muted-foreground">You can add photos in the WhatsApp chat.</p>}
           </div></details>
         <Segmented legend={build ? "Select your package (per sq ft)" : "Select your package"} name="pack" strong options={PACKS[c.mode]} value={c.pack} notes={build ? RATE_NOTES : undefined} onChange={(pack) => set({ pack })} />
         <input type="hidden" name="requirements" value={toQuery(c)} />

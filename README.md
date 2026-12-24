@@ -30,6 +30,8 @@ Needs Node 22.13 or newer and a disk that is kept between restarts. Back up the 
 | `DATA_DIR` | Where data is kept. Default `data` |
 | `TRUST_PROXY=1` | Only behind your own proxy. Counts sign-in attempts per visitor |
 
+On Vercel, which keeps no files, the site shows its built-in projects. The contact form sends details by WhatsApp only, and the admin is off until a hosted database is added.
+
 `npm start` only answers on this computer. On a server, run `npx next start -H 0.0.0.0`.
 Enquiries are saved in the admin. With a WhatsApp number in Studio details, the visitor also gets a ready-written WhatsApp message to send. Nothing is emailed.
 
