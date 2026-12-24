@@ -70,10 +70,12 @@ export const ABOUT = {
 };
 
 export const STEPS = [
-  { title: "Discover", text: "We measure and agree a budget." },
-  { title: "Design", text: "You approve plans and samples." },
-  { title: "Build", text: "We build, inspect and hand over." },
+  { title: "Discover", text: "We measure and agree a budget.", photo: "/photos/plan-4k.jpg", alt: "Pencil on a measured building plan" },
+  { title: "Design", text: "You approve plans and samples.", photo: "/photos/tv-wall-4k.jpg", alt: "3D view of a living room TV wall" },
+  { title: "Build", text: "We build, inspect and hand over.", photo: "/photos/blp-slab-4k.jpg", alt: "BLP site team casting a concrete slab" },
 ];
+/** BLP's own work, for the arch on the home page. */
+export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch", "anakapalli", "kitchen", "arch-cabinet", "ceiling", "indhu"].map((x) => `/photos/blp-${x}-4k.jpg`);
 
 export const FAQ: [string, string][] = [
   ["Where do you work?", WHERE.join(" ")],

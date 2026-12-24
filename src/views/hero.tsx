@@ -1,63 +1,59 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TAGLINE, WHERE } from "@/models/content";
+import { SERVICE_GROUPS, TAGLINE, TRADES } from "@/models/content";
 import type { ProjectView } from "@/presenters/project";
 import { ButtonLink, Rise } from "./bits";
 
-const EASE = [0.7, 0, 0.2, 1] as const;
+const EASE = [0.7, 0, 0.2, 1] as const, EVERY = 6.5;
 
-/** Headline beside a full-height photo. The small photo shows the next project; press it to open it up. */
+/** One wide frame. Each project photo slowly comes closer, then the next one opens over it. */
 export function Hero({ projects }: { projects: ProjectView[] }) {
-  const still = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const ref = useRef<HTMLElement>(null), still = useReducedMotion();
+  const [i, setI] = useState(0), [playing, setPlaying] = useState(true);
   const n = projects.length, now = projects[i], next = projects[(i + 1) % n];
   const running = playing && !still && n > 1;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
   useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), 6500);
+    const t = setTimeout(() => setI((x) => (x + 1) % n), EVERY * 1000);
     return () => clearTimeout(t);
   }, [running, i, n]);
   return (
-    <section className="wrap grid pt-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:pt-10">
-      <div className="order-2 flex flex-col justify-center pt-8 lg:order-1 lg:py-8">
-        <Rise text={TAGLINE} className="max-w-[16ch] sm:max-lg:max-w-none" />
-        <p className="mt-4 max-w-[46ch] text-lg text-muted-foreground lg:mt-5">{WHERE.map((w) => <span key={w} className="block text-balance">{w} </span>)}</p>
-        <div className="mt-7 flex flex-wrap gap-3 lg:mt-8"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
-      </div>
-      {now && (
-        <div className="relative order-1 h-[34svh] min-h-60 lg:order-2 lg:h-[min(62svh,30rem)]">
-          <div className="hero-open absolute inset-0 overflow-hidden rounded-2xl bg-secondary lg:rounded-bl-[4rem]">
-            <AnimatePresence initial={false}>
-              <motion.div key={now.slug} className="absolute inset-0" initial={{ clipPath: "inset(100% 0% 0% 0%)", zIndex: 1 }} animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 1 }} exit={{ zIndex: 0, opacity: 0.999 }} transition={{ duration: 1.1, ease: EASE }}>
-                <Image src={now.photo} alt={`${now.name}, ${now.line}`} fill sizes="(min-width: 1024px) 60vw, 100vw" preload={i === 0} className="drift object-cover" />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div className="absolute top-3 left-3 z-10 sm:top-auto sm:bottom-4 flex items-center gap-1 rounded-full bg-background/95 py-0.5 pr-1 pl-4 lg:bottom-5 lg:left-24">
-            <Link href={now.href} className="textlink">{now.name}</Link>
-            {!still && n > 1 && <Button variant="ghost" size="icon" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}</Button>}
-          </div>
-          {n > 1 && (
-            <button type="button" onClick={() => setI((i + 1) % n)} aria-label={`Show next project, ${next.name}`} className="group absolute right-4 -bottom-8 z-10 w-24 overflow-hidden rounded-2xl border-4 border-background bg-background outline-offset-2 sm:w-28 lg:right-auto lg:bottom-20 lg:-left-14 lg:w-32">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-secondary">
-                <AnimatePresence initial={false}>
-                  <motion.span key={next.slug} className="absolute inset-0" initial={{ clipPath: "inset(100% 0% 0% 0%)", zIndex: 1 }} animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 1 }} exit={{ zIndex: 0, opacity: 0.999 }} transition={{ duration: 1.1, ease: EASE, delay: 0.12 }}>
-                    <Image src={next.photo} alt="" fill sizes="22rem" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className="flex items-center justify-center pt-1 text-sm">Next</span>
-              {running && <motion.span key={i} aria-hidden="true" className="mx-3 mb-1 block h-0.5 origin-left rounded-full bg-honey" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 6.5, ease: "linear" }} />}
-            </button>
-          )}
+    <section ref={ref} className="mx-auto max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4">
+      <div className="hero-open relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-accent lg:min-h-[min(42rem,calc(100svh-6.5rem))] lg:rounded-[2.25rem]">
+        {now && <motion.div className="hero-photo motion-reduce:transform-none! absolute -z-10 overflow-hidden" style={{ y }}>
+          <AnimatePresence initial={false}>
+            <motion.div key={now.slug} className="absolute inset-0" initial={{ clipPath: "inset(0% 0% 0% 100%)", zIndex: 1 }} animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 1 }} exit={{ zIndex: 0, opacity: 0.999 }} transition={{ duration: 1.2, ease: EASE }}>
+              <Image src={now.photo} alt={`${now.name}, ${now.line}`} fill sizes="(min-width: 1024px) 70vw, 100vw" preload={i === 0} className="closer object-cover" />
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>}
+        <span aria-hidden="true" className="hero-light absolute inset-0 -z-10" />
+        <div className="mx-auto flex w-full max-w-[76.5rem] grow flex-col justify-end px-5 pt-76 pb-8 md:px-10 lg:justify-center lg:pt-10 lg:pb-36">
+          <Rise text={TAGLINE} className="max-w-[8.4em] text-[clamp(2.2rem,4.2vw,3.6rem)]" />
+          <p className="focus-now mt-4 text-lg lg:mt-5">{TRADES}</p>
+          <div className="focus-now mt-6 flex flex-wrap gap-3 lg:mt-8"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
         </div>
-      )}
+        {/* A corner cut from the frame, for where we work. */}
+        <dl className="hero-tab flex flex-col gap-x-10 gap-y-3 bg-background pt-5 max-lg:px-3 lg:absolute lg:bottom-0 lg:left-0 lg:flex-row lg:rounded-tr-[2rem] lg:pt-6 lg:pr-10 lg:pl-8">
+          {SERVICE_GROUPS.map((g) => <div key={g.id}><dt className="title-3">{g.title}</dt><dd className="text-muted-foreground">{g.areas.join(", ")}</dd></div>)}
+        </dl>
+        {now && <div className="absolute top-4 right-4 flex items-end gap-3 lg:top-auto lg:right-24 lg:bottom-6">
+          <div className="flex items-center gap-1 rounded-full bg-background/95 py-0.5 pr-1 pl-4"><Link href={now.href} className="textlink">{now.name}</Link>
+            {n > 1 && <Button className="motion-reduce:hidden" variant="ghost" size="icon" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}</Button>}</div>
+          {n > 1 && <button type="button" onClick={() => setI((i + 1) % n)} aria-label={`Show next project, ${next.name}`} className="group relative hidden w-28 overflow-hidden rounded-2xl border-4 border-background bg-background outline-offset-2 lg:block">
+            <span className="relative block aspect-[5/4] overflow-hidden rounded-xl bg-secondary"><AnimatePresence initial={false}><motion.span key={next.slug} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}><Image src={next.photo} alt="" fill sizes="10rem" className="object-cover transition-transform duration-700 group-hover:scale-105" /></motion.span></AnimatePresence></span>
+            <span className="block py-0.5 text-center text-sm">Next</span>
+            {running && <motion.span key={i} aria-hidden="true" className="absolute inset-x-3 bottom-0.5 block h-0.5 origin-left rounded-full bg-honey" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: EVERY, ease: "linear" }} />}
+          </button>}
+        </div>}
+      </div>
     </section>
   );
 }

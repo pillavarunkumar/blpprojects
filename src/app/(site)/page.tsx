@@ -1,16 +1,19 @@
-import Link from "next/link";
 import { listProjects } from "@/models/server/projects";
 import { listReviews } from "@/models/server/reviews";
+import { getStudio } from "@/models/server/settings";
 import { presentProject } from "@/presenters/project";
-import { Invite, Photo } from "@/views/bits";
+import { Title } from "@/views/arrive";
+import { ButtonLink, Photo } from "@/views/bits";
 import { Faq } from "@/views/faq";
+import { Reach } from "@/views/footer";
 import { Hero } from "@/views/hero";
-import { ProjectCard } from "@/views/project-card";
+import { Journey } from "@/views/journey";
+import { PhotoArch } from "@/views/photo-arch";
+import { ProjectStage } from "@/views/project-stage";
 import { QuickStart } from "@/views/quick-start";
 import { Reviews } from "@/views/reviews";
 import { Rooms } from "@/views/rooms";
-import { ServicePanels } from "@/views/services-panels";
-import { Steps } from "@/views/steps";
+import { ServiceTiles } from "@/views/service-tiles";
 
 /** One living room, from a BLP post in April 2025. */
 const CHANGE = [
@@ -18,30 +21,25 @@ const CHANGE = [
   ["After", "/photos/blp-living-4k.jpg", "The same hall with a sofa, wood shelves and a lit ceiling"],
 ];
 export default async function Home() {
-  const [found, reviews] = await Promise.all([listProjects(), listReviews()]), projects = found.map(presentProject);
-  // Shows projects the opening slideshow has not just shown, once there are enough.
-  const [a, b, c] = projects.length > 4 ? projects.slice(2) : projects;
+  const [found, reviews, studio] = await Promise.all([listProjects(), listReviews(), getStudio()]), projects = found.map(presentProject);
   return (
     <>
       <Hero projects={[...projects].reverse()} />
-      <section className="wrap section pb-0"><h2 className="title-2 mb-6 lg:mb-8">What we do</h2><ServicePanels /></section>
-      <section className="wrap section"><h2 className="title-2 mb-6 lg:mb-8">Step into a room</h2><Rooms /></section>
-      {a && <section className="wrap section pt-0">
-        <div className="mb-6 flex items-baseline justify-between gap-4 lg:mb-8"><h2 className="title-2">Selected work</h2><Link href="/projects" className="textlink">All projects</Link></div>
-        {/* The large photo takes the height of the two beside it, so both columns end on the same line. */}
-        <div className="grid gap-8 lg:grid-cols-[7fr_5fr]">
-          <ProjectCard p={a} className="lg:flex lg:flex-col" shape="aspect-[4/3] sm:aspect-video lg:aspect-auto lg:min-h-96 lg:flex-1" sizes="(min-width: 1024px) 60vw, 100vw" />
-          <div className="grid content-start gap-8 sm:grid-cols-2 lg:grid-cols-1">{[b, c].filter(Boolean).map((p) => <ProjectCard key={p.slug} p={p} shape="aspect-[4/3] lg:aspect-[2/1]" />)}</div>
-        </div>
-      </section>}
-      <section className="section bg-muted"><div className="wrap"><h2 className="title-2 mb-6 lg:mb-8">One team, start to finish</h2><Steps /></div></section>
-      <section className="section bg-accent"><div className="wrap"><QuickStart /></div></section>
-      <section className="wrap section"><h2 className="title-2 mb-6 lg:mb-8">Before and after</h2>
+      <PhotoArch />
+      <section className="section mt-14 bg-muted lg:mt-20"><div className="wrap"><Title text="Everything your space needs" tint={3} className="mb-8 lg:mb-10" /><ServiceTiles /></div></section>
+      <section className="wrap section"><Title text="Three steps to your new space" tint={3} className="mb-10 text-center lg:mb-14" /><Journey /></section>
+      {projects.length > 0 && <section className="section overflow-x-clip pt-0"><div className="wrap"><Title text="Our work, up close" tint={2} className="mb-6 text-center" /></div><ProjectStage projects={projects} />
+        <p className="mt-3 text-center"><ButtonLink href="/projects" look="outline">All projects</ButtonLink></p></section>}
+      <section className="wrap section pt-0"><Title text="Step into a room" tint={2} className="mb-6 lg:mb-8" /><Rooms /></section>
+      <section className="wrap section pt-0"><Title text="Before and after" tint={2} className="mb-6 lg:mb-8" />
         <div className="grid gap-5 sm:grid-cols-2">{CHANGE.map(([label, src, alt]) => <figure key={label} className="relative"><Photo src={src} alt={alt} sizes="(min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" /><figcaption className="absolute bottom-4 left-4 rounded-full bg-background px-4 py-1.5">{label}</figcaption></figure>)}</div>
       </section>
       {reviews.length > 0 && <section className="section bg-muted"><div className="wrap"><Reviews reviews={reviews} /></div></section>}
-      <section className={`wrap section grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20 ${reviews.length ? "" : "pt-0"}`}><h2 className="title-2">Good to know</h2><Faq /></section>
-      <Invite title="Tell us about your space" photo="/photos/tv-wall-4k.jpg" alt="Living room with a wood panelled TV wall and soft lighting" />
+      <section className={`wrap section grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20 ${reviews.length ? "" : "pt-0"}`}><Title text="Good to know" tint={2} /><Faq /></section>
+      <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5"><div className="sunbeam rounded-[1.75rem] bg-secondary py-12 lg:rounded-[2.25rem] lg:py-20"><div className="mx-auto grid w-full max-w-[76.5rem] items-center gap-10 px-5 md:px-10 lg:grid-cols-2 lg:gap-20">
+        <div><Title text="Tell us about your space" tint={2} className="title-1 max-w-[12ch]" /><p className="mt-4 mb-7 text-lg">Share a few details and we will contact you.</p><Reach s={studio} /></div>
+        <QuickStart />
+      </div></div></section>
     </>
   );
 }

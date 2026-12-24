@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import { Star } from "lucide-react";
+import { Title } from "./arrive";
 import type { Review } from "@/models/review";
 
 const Stars = ({ n }: { n: number }) => n > 0 && (
@@ -50,7 +51,7 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
   }, [drifting, n]);
   return (
     <>
-      <h2 className="title-2 mb-6 lg:mb-8">What our clients say</h2>
+      <Title text="What our clients say" tint={2} className="mb-6 lg:mb-8" />
       <ul ref={row} tabIndex={0} aria-label="Client reviews" onPointerEnter={(e) => { over.current = e.pointerType === "mouse"; }} onPointerLeave={() => { over.current = false; }}
         onTouchStart={() => { waitUntil.current = Infinity; }} onTouchEnd={() => { waitUntil.current = performance.now() + 2500; }} onTouchCancel={() => { waitUntil.current = performance.now() + 2500; }}
         className={`-mx-5 flex ${loop ? "" : "snap-x snap-mandatory"} scroll-px-5 [scrollbar-width:none] gap-4 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:gap-5 md:rounded-2xl md:px-0`}>

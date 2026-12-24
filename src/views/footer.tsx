@@ -16,7 +16,7 @@ const ICONS = {
 const Icon = ({ name }: { name: keyof typeof ICONS }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="mt-[0.2em] size-4.5 shrink-0 text-primary"><path d={ICONS[name]} /></svg>;
 const row = "inline-flex items-start gap-2.5";
 /** Where to find us, and how to call or write. Anything left empty is hidden. */
-function Reach({ s, inline }: { s: Studio; inline?: boolean }) {
+export function Reach({ s, inline }: { s: Studio; inline?: boolean }) {
   return (
     <address className={`grid justify-items-start gap-2 not-italic ${inline ? "lg:flex lg:gap-x-8" : ""}`}>
       <a href={mapLink(s.address)} target="_blank" rel="noopener" className={`${row} hover:underline`}><Icon name="Location" /><span className={inline ? "text-pretty" : "max-w-80 text-pretty"}>{s.address}</span></a>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Title } from "./arrive";
 
 type LinkButton = React.ComponentProps<typeof Link> & { look?: "default" | "outline" | "secondary"; size?: "default" | "lg" };
 export const ButtonLink = ({ look = "default", size = "lg", className, ...p }: LinkButton) => <Link {...p} className={cn(buttonVariants({ variant: look, size }), className)} />;
@@ -16,15 +17,15 @@ export function Rise({ text, className }: { text: string; className?: string }) 
   return <h1 className={cn("rise title-1", className)} aria-label={text}>{text.split(" ").map((w, i) => <span key={i} aria-hidden="true"><span style={{ "--i": i } as React.CSSProperties}>{w}&nbsp;</span></span>)}</h1>;
 }
 export function PageHead({ title, children }: { title: string; children?: React.ReactNode }) {
-  return <section className="wrap pt-10 pb-8 md:pt-14 md:pb-10"><Rise text={title} className="max-w-[24ch]" />{children && <div className="mt-4 text-lg text-muted-foreground">{children}</div>}</section>;
+  return <section className="wrap pt-10 pb-8 md:pt-14 md:pb-10"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg text-muted-foreground">{children}</div>}</section>;
 }
 /** The last word on a page: what to do next, beside a photo that is left clear. */
 export function Invite({ title, text = "Share a few details and we will contact you.", photo = "/photos/blp-anakapalli-4k.jpg", alt = "" }: { title: string; text?: string; photo?: string; alt?: string }) {
   return (
-    <section className="wrap section pt-0">
-      <div className="grid overflow-hidden rounded-2xl bg-secondary lg:grid-cols-[5fr_7fr]">
-        <div className="order-2 flex flex-col justify-center p-6 py-9 md:p-10 lg:order-1 lg:p-14">
-          <h2 className="font-heading text-[clamp(1.9rem,3vw,2.75rem)] leading-[1.12] text-balance text-heading">{title}</h2>
+    <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5">
+      <div className="sunbeam grid overflow-hidden rounded-[1.75rem] bg-secondary lg:grid-cols-[5fr_7fr] lg:rounded-[2.25rem]">
+        <div className="order-2 flex flex-col justify-center p-6 py-9 md:p-10 lg:order-1 lg:py-14 lg:pr-10 lg:pl-[max(3rem,calc((100vw-72rem)/2-1.25rem))] min-[96rem]:pl-[10.75rem]">
+          <Title text={title} tint={title.split(" ").length > 3 ? 2 : 1} className="title-1 max-w-[14ch]" />
           <p className="mt-4 max-w-[34ch] text-lg">{text}</p>
           <div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
         </div>

@@ -90,15 +90,57 @@
 @utility section { padding-block: clamp(3.25rem, 6vw, 5.5rem); }
 @utility textlink { text-decoration: underline; text-decoration-color: var(--honey); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color 0.2s; &:hover { text-decoration-color: currentColor; } }
 
-/* Headline rises into place, word by word, once on load. */
-.rise > span { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-.rise > span > span { display: inline-block; animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 80ms); }
-@keyframes rise { from { transform: translateY(110%); } }
-@keyframes drift { from { scale: 1.09; } to { scale: 1; } }
+/* Words come into focus one after another: on load in a page title, on arrival elsewhere. */
+.rise > span > span { display: inline-block; animation: focus 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 110ms); }
+.focus-now { animation: focus 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
+@keyframes focus { from { opacity: 0; filter: blur(14px); transform: translateY(0.3em); } }
+.focus-word { transition: opacity 0.8s, filter 0.8s, translate 0.8s; transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 60ms); }
+:is(h2, h3) > .focus-word { display: inline-block; }
+[data-arrive="wait"] .focus-word { opacity: 0; filter: blur(12px); translate: 0 0.5rem; }
+/* The camera moves slowly closer. */
+@keyframes closer { from { scale: 1; } to { scale: 1.09; } }
+.closer { animation: closer 9s linear both; }
 /* The opening photo is revealed once, on load. */
 @keyframes hero-open { from { clip-path: inset(0 0 100% 0); } }
 .hero-open { animation: hero-open 1.2s cubic-bezier(0.7, 0, 0.2, 1) both; }
-.drift { animation: drift 7s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+/* The opening frame: the photo on the right, fading into warm light behind the words. */
+.hero-photo { inset: 0 0 auto 0; height: 20rem; }
+.hero-light { background: linear-gradient(to bottom, transparent 11rem, var(--accent) 19rem); }
+.hero-tab { position: relative; }
+.hero-tab::before, .hero-tab::after { content: ""; position: absolute; bottom: calc(100% - 1px); width: 1.75rem; height: 1.75rem; background: radial-gradient(circle at 100% 0, transparent 1.75rem, var(--background) 1.78rem); }
+.hero-tab::before { left: 0; }
+.hero-tab::after { right: 0; scale: -1 1; }
+@media (width >= 64rem) {
+  .hero-photo { inset: -4% 0 0 26%; height: auto; }
+  .hero-light { background: linear-gradient(97deg, var(--accent) 34%, color-mix(in srgb, var(--accent) 72%, transparent) 44%, transparent 62%); }
+  .hero-tab { position: absolute; }
+  /* Two small curves join the cut corner to the frame. */
+  .hero-tab::before, .hero-tab::after { width: 2rem; height: 2rem; background: radial-gradient(circle at 100% 0, transparent 2rem, var(--background) 2.03rem); }
+  .hero-tab::before { left: 0; bottom: 100%; }
+  .hero-tab::after { left: 100%; right: auto; bottom: 0; scale: none; }
+}
+
+/* Photos along an arch. --r is its radius. */
+.arch { --r: 23rem; --w: 4.6rem; --h: 6.2rem; --step: 12.5deg; }
+@media (width >= 48rem) { .arch { --r: 34rem; --w: 6.8rem; --h: 9rem; --step: 12.4deg; } }
+@media (width >= 64rem) { .arch { --r: 42rem; --w: 8.4rem; --h: 11rem; --step: 12.4deg; } }
+.arch-ticks { position: absolute; left: 50%; top: calc(var(--h) + 1rem); width: calc((var(--r) - var(--h) - 1rem) * 2); aspect-ratio: 1; margin-left: calc((var(--r) - var(--h) - 1rem) * -1); border-radius: 50%;
+  background: repeating-conic-gradient(var(--honey) 0 0.16deg, transparent 0.16deg 1.6deg);
+  mask: radial-gradient(closest-side, transparent calc(100% - 0.8rem), #000 calc(100% - 0.75rem)), conic-gradient(#000 0 48deg, transparent 64deg 296deg, #000 312deg); mask-composite: intersect; }
+
+/* Service cards: the photo sits in one corner, then opens to fill the card. */
+.tile-photo { clip-path: inset(46% 0 0 34% round 2.25rem 0 0 0); transition: clip-path 0.7s cubic-bezier(0.6, 0, 0.15, 1); }
+.tile-shade { background: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 96%, black), color-mix(in srgb, var(--primary) 55%, transparent) 45%, transparent 80%); opacity: 0; transition: opacity 0.5s; }
+.tile:is(:hover, :focus-visible) .tile-photo { clip-path: inset(0 round 0); }
+.tile:is(:hover, :focus-visible) .tile-shade { opacity: 1; }
+
+/* Projects: one in front. --sw is the width of a card. */
+.stage { --sw: 82vw; height: calc(var(--sw) * 0.75); }
+@media (width >= 48rem) { .stage { --sw: 34rem; height: calc(var(--sw) * 0.65); } }
+@media (width >= 64rem) { .stage { --sw: 44rem; height: calc(var(--sw) * 0.62); } }
+
+/* A slanting beam of sunlight, like light on a wall. */
+.sunbeam { background-image: linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.6) 44%, rgb(255 255 255 / 0.6) 58%, transparent 72%); }
 
 /* Photos open and settle as they scroll into view. Browsers without support simply show them. */
 @supports (animation-timeline: view()) {

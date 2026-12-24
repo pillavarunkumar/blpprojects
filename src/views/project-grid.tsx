@@ -13,8 +13,8 @@ export function ProjectGrid({ projects }: { projects: ProjectView[] }) {
     <>
       <div role="group" aria-label="Filter projects" className="mb-10 flex flex-wrap gap-2">
         {FILTERS.map((x) => (
-          <button key={x} type="button" aria-pressed={x === f} onClick={() => setF(x)} className="relative rounded-full px-5 py-2.5 outline-offset-2">
-            {x === f && <motion.span layoutId="filter" className="absolute inset-0 rounded-full bg-secondary" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}<span className="relative">{x}</span>
+          <button key={x} type="button" aria-pressed={x === f} onClick={() => setF(x)} className={`relative rounded-full px-5 py-2.5 outline-offset-2 transition-colors ${x === f ? "text-primary-foreground" : "hover:text-primary"}`}>
+            {x === f && <motion.span layoutId="filter" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} />}<span className="relative">{x}</span>
           </button>
         ))}
       </div>
