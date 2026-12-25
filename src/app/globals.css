@@ -137,9 +137,6 @@
 .tile:is(:hover, :focus-visible) .tile-disc { background: rgb(255 255 255 / 0.28); scale: 1.12; }
 .tile:is(:hover, :focus-visible) .tile-art { scale: 1.07; }
 
-.head-art > img { animation: head-art 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
-@keyframes head-art { from { opacity: 0; transform: translateY(2.5rem) scale(0.92); } }
-
 /* Step drawings: each line is drawn in turn. */
 .sketch-line { stroke-dasharray: 1 1.1; transition: stroke-dashoffset 0.9s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.1s; transition-delay: calc(0.35s + var(--i) * 130ms); }
 [data-arrive="wait"] .sketch-line { stroke-dashoffset: 1; opacity: 0; }

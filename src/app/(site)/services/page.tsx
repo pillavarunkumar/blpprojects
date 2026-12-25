@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Services", description: "Architectur
 export default async function Page({ searchParams }: PageProps<"/services">) {
   const { show, service } = await searchParams, one = SERVICE_GROUPS.find((g) => g.id === show);
   return (
-    <><PageHead title="Our Services" art="building"><p>From the first plan to the finished room.</p></PageHead>
+    <><PageHead title="Our Services" photo="blp-slab"><p>From the first plan to the finished room.</p></PageHead>
       <nav aria-label="Choose services" className="wrap mb-10 flex flex-wrap gap-2">{[{ href: "/services", label: "All" }, ...SERVICE_LINKS].map((l) => {
         const on = l.href === (one ? `/services?show=${one.id}` : "/services");
         return <Link key={l.href} href={l.href} scroll={false} aria-current={on ? "true" : undefined} className={cn("rounded-full px-5 py-2.5 outline-offset-2 transition-colors", on ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>{l.label}</Link>;

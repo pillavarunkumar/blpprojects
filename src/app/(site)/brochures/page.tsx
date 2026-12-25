@@ -6,7 +6,7 @@ import { PageHead } from "@/views/bits";
 export const metadata: Metadata = { title: "Brochures", description: "Download BLP Luxury Projects brochures.", alternates: { canonical: "/brochures" } };
 export default function Page() {
   return (
-    <><PageHead title="Brochures" art="brochures"><p>Read online, or download to keep.</p></PageHead>
+    <><PageHead title="Brochures" photo="blp-living"><p>Read online, or download to keep.</p></PageHead>
       <ul className="wrap grid gap-4 pb-20 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">{BROCHURES.map((b, i) => (
         <li key={b.id} className={`group flex flex-col overflow-hidden rounded-2xl bg-card shadow-lg shadow-foreground/5 transition-shadow duration-500 hover:shadow-xl hover:shadow-foreground/10 lg:rounded-3xl ${i ? "" : "min-[480px]:col-span-2"}`}>
           <a href={`/brochures/${b.id}.pdf`} target="_blank" rel="noopener" className="block grow -outline-offset-4">

@@ -16,15 +16,13 @@ export function Photo({ src, alt, sizes = "100vw", className, preload }: { src: 
 export function Rise({ text, className }: { text: string; className?: string }) {
   return <h1 className={cn("rise title-1", className)} aria-label={text}>{text.split(" ").map((w, i) => <span key={i} aria-hidden="true"><span style={{ "--i": i } as React.CSSProperties}>{w}&nbsp;</span></span>)}</h1>;
 }
-/** The top of a page: its name in warm light, with a 3D picture of what the page is about. */
-export function PageHead({ title, children, art }: { title: string; children?: React.ReactNode; art?: string }) {
+/** The top of a page: its name in warm light, beside a real photo that fills the other side. */
+export function PageHead({ title, children, photo }: { title: string; children?: React.ReactNode; photo: string }) {
   return (
     <section className="mx-auto mb-10 max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4 lg:mb-14">
-      <div className="hero-open sunbeam relative isolate overflow-hidden rounded-[1.75rem] bg-accent lg:rounded-[2.25rem]">
-        <div className="mx-auto grid w-full max-w-[76.5rem] items-center gap-x-10 px-5 md:grid-cols-[1fr_minmax(0,24rem)] md:px-10 lg:min-h-80 lg:grid-cols-[1fr_30rem]">
-          <div className="pt-9 pb-7 md:py-12"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg">{children}</div>}</div>
-          {art && <div aria-hidden="true" className="head-art relative h-48 md:h-64 lg:h-76"><span className="absolute top-[12%] left-1/2 -z-10 aspect-square w-[88%] -translate-x-1/2 rounded-full bg-background/70" /><Image src={`/art/${art}.webp`} alt="" fill sizes="(min-width: 768px) 30rem, 100vw" preload className="object-contain py-3" /></div>}
-        </div>
+      <div className="hero-open sunbeam grid overflow-hidden rounded-[1.75rem] bg-accent md:grid-cols-2 lg:min-h-80 lg:rounded-[2.25rem]">
+        <div className="self-center px-5 pt-8 pb-8 md:py-12 md:pr-8 md:pl-10 lg:pl-[max(3rem,calc((100vw-72rem)/2-1.25rem))] min-[96rem]:pl-[10.75rem]"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg">{children}</div>}</div>
+        <div className="relative h-48 overflow-hidden rounded-tl-[4rem] bg-secondary md:h-auto md:min-h-64 lg:rounded-tl-[7rem]"><Image src={`/photos/${photo}-4k.jpg`} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" preload className="object-cover" /></div>
       </div>
     </section>
   );
