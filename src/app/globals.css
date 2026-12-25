@@ -132,10 +132,13 @@
 /* Service cards: a 3D picture on a soft disc. Pointing at a card fills it with the brand colour. */
 .tile-fill { background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 82%, black), color-mix(in srgb, var(--primary) 78%, white)); opacity: 0; transition: opacity 0.5s; }
 .tile-disc { right: -14%; bottom: -16%; width: 92%; aspect-ratio: 1; border-radius: 50%; background: var(--secondary); transition: background-color 0.5s, scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.tile-art { right: 0; bottom: 0; width: 94%; height: 66%; transform-origin: 100% 100%; transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tile-art { right: 0; bottom: 0; width: 94%; height: 58%; transform-origin: 100% 100%; transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .tile:is(:hover, :focus-visible) .tile-fill { opacity: 1; }
 .tile:is(:hover, :focus-visible) .tile-disc { background: rgb(255 255 255 / 0.28); scale: 1.12; }
 .tile:is(:hover, :focus-visible) .tile-art { scale: 1.07; }
+
+.head-art > img { animation: head-art 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
+@keyframes head-art { from { opacity: 0; transform: translateY(2.5rem) scale(0.92); } }
 
 /* Step drawings: each line is drawn in turn. */
 .sketch-line { stroke-dasharray: 1 1.1; transition: stroke-dashoffset 0.9s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.1s; transition-delay: calc(0.35s + var(--i) * 130ms); }

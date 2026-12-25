@@ -72,14 +72,14 @@ export function ContactForm({ start, service: asked, whatsapp, files }: { start:
   };
   const contact = (label: string, name: "name" | "phone" | "email" | "meeting", props: React.ComponentProps<"input">) => (
     <label className="grid gap-2 font-medium">{label}
-      <Input name={name} maxLength={200} aria-invalid={errors[name] ? true : undefined} aria-describedby={errors[name] ? `e-${name}` : undefined} className="bg-card font-normal" onChange={() => errors[name] && setErrors((e) => ({ ...e, [name]: undefined }))} {...props} />
+      <Input name={name} maxLength={200} aria-invalid={errors[name] ? true : undefined} aria-describedby={errors[name] ? `e-${name}` : undefined} className="font-normal" onChange={() => errors[name] && setErrors((e) => ({ ...e, [name]: undefined }))} {...props} />
       {errors[name] && <span id={`e-${name}`} role="alert" className="font-normal text-destructive">{errors[name]}</span>}
     </label>
   );
   return (
     <form onSubmit={submit} noValidate className="wrap grid grid-cols-1 items-start gap-6 pb-20 lg:grid-cols-[7fr_5fr] lg:gap-10 lg:pb-24">
-      <div className="grid min-w-0 grid-cols-1 gap-7 rounded-2xl border bg-card p-5 sm:p-8 lg:p-10">
-        <Segmented legend="What do you need?" name="mode" options={["Construction", "Interiors"]} value={build ? "Construction" : "Interiors"} onChange={(m) => set({ mode: m === "Interiors" ? "interiors" : "construction" })} />
+      <div className="grid min-w-0 grid-cols-1 gap-7 rounded-[1.75rem] bg-card p-5 shadow-xl shadow-foreground/8 sm:p-8 lg:rounded-[2.25rem] lg:p-10">
+        <Segmented legend="What do you need?" name="mode" strong options={["Construction", "Interiors"]} value={build ? "Construction" : "Interiors"} onChange={(m) => set({ mode: m === "Interiors" ? "interiors" : "construction" })} />
         <div className="grid items-start gap-6 sm:grid-cols-2">{contact("Full name", "name", { autoComplete: "name", required: true })}{contact("Phone", "phone", { type: "tel", autoComplete: "tel", required: true })}</div>
         <Choice label="Service" name="type" options={services} value={service} onChange={setPicked} />
         <div className="grid gap-6 sm:grid-cols-2"><Choice label="Property" name="property" options={PROPERTIES} value={c.property} onChange={(property) => set({ property })} /><Choice label="Location" name="city" options={AREAS[c.mode]} value={c.location} onChange={(location) => set({ location })} /></div>
@@ -96,7 +96,7 @@ export function ContactForm({ start, service: asked, whatsapp, files }: { start:
           </motion.div>
         </AnimatePresence>
         <Choice label="When do you want to start?" name="when" options={START} value={c.start} onChange={(start) => set({ start })} />
-        <label className="grid gap-2 font-medium">Message (optional)<Textarea name="description" rows={3} maxLength={3000} placeholder="Tell us about your project" className="min-h-24 bg-card py-3 font-normal" /></label>
+        <label className="grid gap-2 font-medium">Message (optional)<Textarea name="description" rows={3} maxLength={3000} placeholder="Tell us about your project" className="min-h-28 py-3 font-normal" /></label>
         <details ref={more} className="group/more border-y "><summary className="flex list-none items-center justify-between py-3.5 font-medium outline-offset-2 [&::-webkit-details-marker]:hidden">More details (optional)<ChevronDown aria-hidden="true" className="size-5 transition-transform group-open/more:rotate-180" /></summary>
           <div className="grid gap-6 pt-1 pb-6">
             <div className="grid items-start gap-6 sm:grid-cols-2">{contact("Email", "email", { type: "email", autoComplete: "email" })}{contact("Meeting time", "meeting", { type: "datetime-local" })}</div>
@@ -111,7 +111,7 @@ export function ContactForm({ start, service: asked, whatsapp, files }: { start:
         <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto sm:justify-self-start">{busy ? "Sending" : whatsapp ? <><WhatsAppLogo className="size-5" />Send on WhatsApp</> : "Send"}</Button>
         <p className="text-base text-muted-foreground">We will only use this to contact you about your project.</p>
       </div>
-      <ModePhoto mode={c.mode} sizes="(min-width: 1024px) 80vw, 100vw" className="aspect-[2/1] rounded-2xl max-lg:order-first lg:sticky lg:top-24 lg:aspect-auto lg:h-[min(80svh,44rem)]" />
+      <ModePhoto mode={c.mode} sizes="(min-width: 1024px) 80vw, 100vw" className="max-lg:hidden rounded-[1.75rem] lg:rounded-[2.25rem] lg:rounded-tl-[7rem] lg:sticky lg:top-24 lg:aspect-auto lg:h-[min(80svh,44rem)]" />
     </form>
   );
 }

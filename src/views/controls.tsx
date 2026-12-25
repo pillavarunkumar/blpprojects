@@ -28,7 +28,7 @@ export function Choice({ label, name, options, value, defaultValue, onChange }: 
   return (
     <div className="grid min-w-0 grid-cols-1 content-start gap-2"><Label htmlFor={id} className="text-base leading-[1.6]">{label}</Label>
       <Select name={name} value={value} defaultValue={defaultValue} onValueChange={(v) => v && onChange?.(v as string)}>
-        <SelectTrigger id={id} className="h-auto min-h-11 w-full whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:text-left"><SelectValue /></SelectTrigger>
+        <SelectTrigger id={id} className="h-auto min-h-12 w-full whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:text-left"><SelectValue /></SelectTrigger>
         <SelectContent alignItemWithTrigger={false} className="max-h-[min(22rem,var(--available-height))]">{options.map((o) => <SelectItem key={o} value={o} className="py-2 pl-3 text-base">{o}</SelectItem>)}</SelectContent>
       </Select></div>
   );

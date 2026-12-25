@@ -54,10 +54,10 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
       <Title text="What our clients say" tint={2} className="mb-6 lg:mb-8" />
       <ul ref={row} tabIndex={0} aria-label="Client reviews" onPointerEnter={(e) => { over.current = e.pointerType === "mouse"; }} onPointerLeave={() => { over.current = false; }}
         onTouchStart={() => { waitUntil.current = Infinity; }} onTouchEnd={() => { waitUntil.current = performance.now() + 2500; }} onTouchCancel={() => { waitUntil.current = performance.now() + 2500; }}
-        className={`-mx-5 flex ${loop ? "" : "snap-x snap-mandatory"} scroll-px-5 [scrollbar-width:none] gap-4 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:gap-5 md:rounded-2xl md:px-0`}>
+        className={`-mx-5 flex ${loop ? "" : "snap-x snap-mandatory"} scroll-px-5 [scrollbar-width:none] gap-4 overflow-x-auto px-5 md:[mask-image:linear-gradient(to_right,transparent,#000_5%,#000_95%,transparent)] md:mx-0 md:scroll-px-0 md:gap-5 md:rounded-2xl md:px-0`}>
         {(loop ? [...reviews, ...reviews] : reviews).map((r, i) => (
           <li key={`${r.id}-${i}`} aria-hidden={i >= n || undefined} className={`flex shrink-0 snap-start ${WIDTH[reviews.length] ?? (r.text.length > 180 ? LONG : "w-[86%] md:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]")}`}>
-            <figure className="flex w-full flex-col rounded-2xl bg-card p-6 md:p-8">
+            <figure className="flex w-full flex-col rounded-2xl border border-transparent bg-card p-6 transition-colors duration-500 hover:border-honey md:p-8 lg:rounded-3xl">
               <span aria-hidden="true" className="h-9 overflow-hidden font-heading text-[5.5rem] leading-[0.8] text-honey">“</span>
               <blockquote className={`mt-4 mb-7 max-w-[60ch] text-lg leading-[1.65] text-pretty whitespace-pre-line [overflow-wrap:anywhere] ${r.text.length > 180 ? "max-md:text-[0.95rem] max-md:leading-normal" : ""}`}>{r.text}</blockquote>
               <div className="mt-auto"><Stars n={r.stars} />

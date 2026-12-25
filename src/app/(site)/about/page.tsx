@@ -3,11 +3,14 @@ import Image from "next/image";
 import { Clock3, Gem, HardHat, Headset, PencilRuler } from "lucide-react";
 import { ABOUT } from "@/models/content";
 import { getStudio } from "@/models/server/settings";
-import { Title } from "@/views/arrive";
+import { Arrive, Title } from "@/views/arrive";
 import { ButtonLink, Invite, Photo, Rise } from "@/views/bits";
 import { Count } from "@/views/count";
+import { Sketch } from "@/views/sketch";
 import { ServicePanels } from "@/views/services-panels";
 export const metadata: Metadata = { title: "About", description: "BLP Luxury Projects has worked in construction for over 30 years. We build homes and interiors in and around Visakhapatnam.", alternates: { canonical: "/about" } };
+/** The step drawing that goes with each promise. */
+const DRAWN = ["Talk to us", "Design", "Build"];
 const ICONS = [HardHat, Gem, Clock3, PencilRuler, Headset];
 export default async function Page() {
   const s = await getStudio();
@@ -26,13 +29,13 @@ export default async function Page() {
         </div>
       </div></section>
       <section className="wrap section"><Title text="Our promise" tint={1} className="mb-6 lg:mb-8" />
-        <ul className="grid border-y max-md:divide-y md:grid-cols-3 md:divide-x">{ABOUT.promise.map(([title, text]) => <li key={title} className="py-6 md:px-8 md:py-8 md:first:pl-0 md:last:pr-0"><h3 className="title-2">{title}</h3><p className="mt-2 text-muted-foreground">{text}</p></li>)}</ul>
+        <Arrive><ul className="grid gap-4 md:grid-cols-3 lg:gap-5">{ABOUT.promise.map(([title, text], i) => <li key={title} className="focus-word flex items-center gap-4 rounded-2xl bg-card p-4 shadow-lg shadow-foreground/5 md:block md:p-6 lg:rounded-3xl lg:p-8" style={{ "--i": i * 3 } as React.CSSProperties}><Sketch of={DRAWN[i]} className="w-28 shrink-0 md:w-full" /><div className="md:mt-3 md:text-center"><h3 className="title-2">{title}</h3><p className="mt-1.5 text-muted-foreground">{text}</p></div></li>)}</ul></Arrive>
       </section>
       <section className="section bg-muted"><div className="wrap"><Title text="What you get" tint={2} className="mb-6 lg:mb-8" />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{ABOUT.values.map((v, i) => { const Icon = ICONS[i]; return <li key={v} className="flex items-center gap-4 rounded-2xl bg-card p-5 max-lg:last:odd:sm:col-span-2 lg:flex-col lg:items-start lg:gap-8 lg:p-6"><span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Icon className="size-5" /></span><span className="title-3">{v}</span></li>; })}</ul>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{ABOUT.values.map(([v, line], i) => { const Icon = ICONS[i]; return <li key={v} className="flex items-center gap-4 rounded-2xl bg-card p-5 max-lg:last:odd:sm:col-span-2 lg:flex-col lg:items-start lg:gap-7 lg:p-6"><span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Icon className="size-5" /></span><span><span className="title-3 block text-heading">{v}</span><span className="mt-1 block text-muted-foreground">{line}</span></span></li>; })}</ul>
       </div></section>
       <section className="wrap section"><Title text="Now building" tint={1} className="mb-6 lg:mb-8" />
-        <ul className="grid gap-5 md:grid-cols-2">{ABOUT.sites.map((x) => <li key={x.name} className="overflow-hidden rounded-2xl bg-accent"><Photo src={x.photo} alt={x.alt} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/3] rounded-none" /><div className="p-6 lg:p-8"><h3 className="title-2">{x.name}</h3><p className="mt-2">{x.text}</p><p className="mt-1 text-muted-foreground">{x.place}</p></div></li>)}</ul>
+        <ul className="grid gap-5 md:grid-cols-2">{ABOUT.sites.map((x) => <li key={x.name} className="overflow-hidden rounded-2xl bg-card shadow-lg shadow-foreground/5 lg:rounded-3xl"><Photo src={x.photo} alt={x.alt} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/3] rounded-none" /><div className="p-6 lg:p-8"><h3 className="title-2">{x.name}</h3><p className="mt-2">{x.text}</p><p className="mt-1 text-muted-foreground">{x.place}</p></div></li>)}</ul>
       </section>
       <section className="wrap section pt-0"><Title text="Where we work" tint={2} className="mb-6 lg:mb-8" /><ServicePanels photos={{ Construction: "/photos/vizag-coast-4k.jpg", Interiors: "/photos/blp-arch-cabinet-4k.jpg" }} /></section>
       {(team.length > 0 || figures.length > 0) && <section className="wrap section pt-0"><Title text="Our team" tint={1} className="mb-6 lg:mb-8" />

@@ -5,7 +5,7 @@ import { getStudio, type Studio } from "@/models/server/settings";
 import { WhatsAppLogo } from "./whatsapp-logo";
 import { HELLO, showPhone, telLink, waLink } from "@/presenters/whatsapp";
 
-const mapLink = (address: string) => `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+export const mapLink = (address: string) => `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 const ICONS = {
   Location: "M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0ZM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
   Phone: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z",
@@ -18,7 +18,7 @@ const row = "inline-flex items-start gap-2.5";
 /** Where to find us, and how to call or write. Anything left empty is hidden. */
 export function Reach({ s, inline }: { s: Studio; inline?: boolean }) {
   return (
-    <address className={`grid justify-items-start gap-2 not-italic ${inline ? "lg:flex lg:gap-x-8" : ""}`}>
+    <address className="grid justify-items-start gap-2 not-italic">
       <a href={mapLink(s.address)} target="_blank" rel="noopener" className={`${row} hover:underline`}><Icon name="Location" /><span className={inline ? "text-pretty" : "max-w-80 text-pretty"}>{s.address}</span></a>
       {s.phone && <a href={telLink(s.phone)} className={`${row} hover:underline`}><Icon name="Phone" />{showPhone(s.phone)}</a>}
       {s.email && <a href={`mailto:${s.email}`} className={`${row} hover:underline`}><Icon name="Email" /><span className="min-w-0 [overflow-wrap:anywhere]">{s.email}</span></a>}
@@ -33,7 +33,7 @@ function Account({ name, href }: { name: "WhatsApp" | "Instagram" | "Facebook"; 
 function Accounts({ s }: { s: Studio }) {
   return <>{waLink(s.whatsapp) && <Account name="WhatsApp" href={waLink(s.whatsapp, HELLO)} />}<Account name="Instagram" href={s.instagram} /><Account name="Facebook" href={s.facebook} /></>;
 }
-/** The same details in a row, for the Contact page. */
+/** The same details for the top of the Contact page. */
 export async function ContactLines() {
   const s = await getStudio();
   return <div className="mt-5 text-base text-foreground"><Reach s={s} inline />{s.hours && <p className="mt-2">{s.hours}</p>}</div>;

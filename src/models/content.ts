@@ -6,25 +6,25 @@ const names = (list: string[]) => list.slice(0, -1).join(", ") + " and " + list.
 export const WHERE = [`Construction in ${names(AREAS.construction)}.`, `Interiors in ${names(AREAS.interiors)}.`];
 export interface Service { name: string; id: string }
 /** A few related services that share one photo. */
-export interface Field { title: string; photo: string; alt: string; art: string; items: Service[] }
-const field = (title: string, photo: string, alt: string, ...names: string[]): Field => ({ title, photo: `/photos/${photo}.jpg`, alt, art: `/art/${slugify(title)}.webp`, items: names.map((name) => ({ name, id: slugify(name) })) });
+export interface Field { title: string; line: string; photo: string; alt: string; art: string; items: Service[] }
+const field = (title: string, line: string, photo: string, alt: string, ...names: string[]): Field => ({ title, line, photo: `/photos/${photo}.jpg`, alt, art: `/art/${slugify(title)}.webp`, items: names.map((name) => ({ name, id: slugify(name) })) });
 const group = (title: string, areas: string[], fields: Field[]) => ({ id: slugify(title), title, areas, fields, items: fields.flatMap((f) => f.items) });
 
 export const SERVICE_GROUPS = [
   group("Construction", AREAS.construction, [
-    field("Planning & Design", "plan-4k", "Pencil on a measured building plan",
+    field("Planning & Design", "Plans, elevations and approvals.", "plan-4k", "Pencil on a measured building plan",
       "Architectural Planning & Design", "Structural Design & Engineering", "2D Floor Plans & 3D Elevations", "Building Plan Approval Assistance"),
-    field("Building", "blp-pm-palem-4k", "BLP site at PM Palem with the second slab being cast",
+    field("Building", "New builds and renovations.", "blp-pm-palem-4k", "BLP site at PM Palem with the second slab being cast",
       "Building Construction", "Residential & Commercial Projects", "Electrical & Plumbing Works (MEP)", "Renovation & Remodeling"),
-    field("Management", "blp-slab-4k", "BLP site team casting a concrete slab",
+    field("Management", "One team running your site.", "blp-slab-4k", "BLP site team casting a concrete slab",
       "Project Management", "Site Supervision & Management"),
-    field("Turnkey", "blp-anakapalli-4k", "BLP building in Anakapalli with long balconies", "Turnkey Construction & Interior Solutions"),
+    field("Turnkey", "Building and interiors together.", "blp-anakapalli-4k", "BLP building in Anakapalli with long balconies", "Turnkey Construction & Interior Solutions"),
   ]),
   group("Interiors", AREAS.interiors, [
-    field("Interiors", "blp-tv-wall-4k", "Dark slatted TV wall by BLP with light strips", "Interior Design & Execution"),
-    field("Kitchens", "blp-kitchen-4k", "Blue-grey modular kitchen by BLP with lit shelves", "Modular Kitchen & Wardrobes"),
-    field("Ceilings", "blp-ceiling-4k", "False ceiling by BLP with warm hidden lights", "False Ceiling & Lighting Design"),
-    field("Visualization", "tv-wall-4k", "3D view of a living room TV wall", "3D Visualization & Walkthrough"),
+    field("Interiors", "Rooms designed and finished.", "blp-tv-wall-4k", "Dark slatted TV wall by BLP with light strips", "Interior Design & Execution"),
+    field("Kitchens", "Modular kitchens and wardrobes.", "blp-kitchen-4k", "Blue-grey modular kitchen by BLP with lit shelves", "Modular Kitchen & Wardrobes"),
+    field("Ceilings", "False ceilings and lighting.", "blp-ceiling-4k", "False ceiling by BLP with warm hidden lights", "False Ceiling & Lighting Design"),
+    field("Visualization", "See your space in 3D first.", "tv-wall-4k", "3D view of a living room TV wall", "3D Visualization & Walkthrough"),
   ]),
 ];
 /** Every service, in the order the menu lists them. */
@@ -60,7 +60,7 @@ export const ROOMS = [
 export const ABOUT = {
   intro: "BLP Luxury Projects builds homes and interiors in and around Visakhapatnam.",
   promise: [["We listen", "To your needs."], ["We design", "To your specifications."], ["We build", "To your dreams."]],
-  values: ["Quality construction", "Premium materials", "Timely delivery", "Modern designs", "End-to-end support"],
+  values: [["Quality construction", "Supervised on site."], ["Premium materials", "You approve the samples."], ["Timely delivery", "Planned stage by stage."], ["Modern designs", "Seen in 3D first."], ["End-to-end support", "One team throughout."]],
   sites: [
     { name: "Indhu Convention", text: "A venue for functions, celebrations and stays.", place: "Simhachalam, Visakhapatnam", photo: "/photos/blp-indhu-4k.jpg", alt: "Corridor at Indhu Convention with wood-framed doors going in" },
     { name: "PM Palem site", text: "Second slab stage.", place: "PM Palem, Visakhapatnam", photo: "/photos/blp-pm-palem-4k.jpg", alt: "PM Palem site with the second slab being cast" },
@@ -70,9 +70,11 @@ export const ABOUT = {
 };
 
 export const STEPS = [
-  { title: "Discover", text: "We measure and agree a budget." },
-  { title: "Design", text: "You approve plans and samples." },
-  { title: "Build", text: "We build, inspect and hand over." },
+  { title: "Talk to us", text: "Share your plot, needs and budget. We visit and measure." },
+  { title: "Design", text: "See your plans in 2D and 3D. You approve them with the samples." },
+  { title: "Clear quote", text: "The work and materials in writing, before we start." },
+  { title: "Build", text: "We build and supervise your site, stage by stage." },
+  { title: "Handover", text: "We inspect everything, then hand you the keys." },
 ];
 /** BLP's own work, for the arch on the home page. */
 export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch", "anakapalli", "kitchen", "arch-cabinet", "ceiling", "indhu"].map((x) => `/photos/blp-${x}-4k.jpg`);
@@ -80,6 +82,7 @@ export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch"
 export const FAQ: [string, string][] = [
   ["Where do you work?", WHERE.join(" ")],
   ["Can you build and do the interiors?", "Yes, in Visakhapatnam one team can do both."],
+  ["Can I see the design first?", "Yes. We make 2D floor plans and 3D views before work starts."],
   ["How do I share my floor plan?", "Add it on the Contact page, under More details."],
 ];
 
