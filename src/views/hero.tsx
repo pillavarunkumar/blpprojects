@@ -35,7 +35,7 @@ export function Hero({ projects }: { projects: ProjectView[] }) {
           </AnimatePresence>
         </motion.div>}
         <span aria-hidden="true" className="hero-light absolute inset-0 -z-10" />
-        <div className="mx-auto flex w-full max-w-[76.5rem] grow flex-col justify-end px-5 pt-76 pb-8 md:px-10 lg:justify-center lg:pt-10 lg:pb-36">
+        <div className="mx-auto flex w-full max-w-[75.5rem] grow flex-col justify-end px-5 pt-76 pb-8 md:px-7 lg:justify-center lg:pt-10 lg:pb-36">
           <Rise text={TAGLINE} className="max-w-[8.4em] text-[clamp(2.2rem,4.2vw,3.6rem)]" />
           <p className="focus-now mt-4 text-lg lg:mt-5">{TRADES}</p>
           <div className="focus-now mt-6 flex flex-wrap gap-3 lg:mt-8"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>

@@ -22,7 +22,7 @@ export default async function Page() {
       <section className="mx-auto max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4"><div className="hero-open relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-accent lg:min-h-[min(36rem,calc(100svh-6.5rem))] lg:rounded-[2.25rem]">
         <div className="hero-photo absolute -z-10 overflow-hidden"><Image src="/photos/blp-anakapalli-4k.jpg" alt="BLP building in Anakapalli with long balconies" fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" /></div>
         <span aria-hidden="true" className="hero-light absolute inset-0 -z-10" />
-        <div className="mx-auto flex w-full max-w-[76.5rem] grow flex-col justify-center px-5 pt-76 pb-8 md:px-10 lg:py-10">
+        <div className="mx-auto flex w-full max-w-[75.5rem] grow flex-col justify-center px-5 pt-76 pb-8 md:px-7 lg:py-10">
           <Rise text={s.years ? `${s.years}+ years in construction` : "About BLP"} className="max-w-[10ch]" />
           <p className="focus-now mt-4 max-w-[30ch] text-lg">{ABOUT.intro}</p>
           <div className="focus-now mt-7 flex flex-wrap gap-3"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>

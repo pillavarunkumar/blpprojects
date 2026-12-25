@@ -35,7 +35,7 @@ export default async function Home() {
       </section>
       {reviews.length > 0 && <section className="section bg-muted"><div className="wrap"><Reviews reviews={reviews} /></div></section>}
       <section className={`wrap section grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20 ${reviews.length ? "" : "pt-0"}`}><div><Title text="Good to know" tint={2} /><p className="mt-3 text-muted-foreground lg:text-lg">Something else on your mind?</p><ButtonLink href="/contact" look="outline" className="mt-5">Ask us</ButtonLink></div><Faq /></section>
-      <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5"><div className="sunbeam rounded-[1.75rem] bg-secondary py-12 lg:rounded-[2.25rem] lg:py-20"><div className="mx-auto grid w-full max-w-[76.5rem] items-center gap-10 px-5 md:px-10 lg:grid-cols-2 lg:gap-20">
+      <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5"><div className="sunbeam rounded-[1.75rem] bg-secondary py-12 lg:rounded-[2.25rem] lg:py-20"><div className="mx-auto grid w-full max-w-[75.5rem] items-center gap-10 px-5 md:px-7 lg:grid-cols-2 lg:gap-20">
         <div><Title text="Tell us about your space" tint={2} className="title-1 max-w-[12ch]" /><p className="mt-4 mb-7 text-lg">Share a few details and we will contact you.</p><Reach s={studio} /></div>
         <QuickStart />
       </div></div></section>

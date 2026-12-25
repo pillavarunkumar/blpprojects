@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "motion/react";
 
-/** A soft gold light that trails the mouse and fades when it rests, so it never sits on the page like a stain. Touch screens and people who prefer less motion never see it. */
+/** A soft gold light that trails the mouse and fades when it rests, and stays off the sand page tops, where it looks like a stain. Touch screens and people who prefer less motion never see it. */
 export function Glow() {
   const still = useReducedMotion(), x = useMotionValue(-300), y = useMotionValue(-300), on = useMotionValue(0);
   const gx = useSpring(x, { stiffness: 140, damping: 24, mass: 0.6 }), gy = useSpring(y, { stiffness: 140, damping: 24, mass: 0.6 }), opacity = useSpring(on, { stiffness: 120, damping: 24 });
@@ -12,7 +12,7 @@ export function Glow() {
   useEffect(() => {
     let rest: ReturnType<typeof setTimeout>;
     if (still || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const move = (e: PointerEvent) => { if (!on.get()) { gx.jump(e.clientX); gy.jump(e.clientY); } x.set(e.clientX); y.set(e.clientY); on.set(0.7); clearTimeout(rest); rest = setTimeout(leave, 220); };
+    const move = (e: PointerEvent) => { if (!on.get()) { gx.jump(e.clientX); gy.jump(e.clientY); } x.set(e.clientX); y.set(e.clientY); on.set((e.target as Element | null)?.closest?.(".hero-open") ? 0 : 0.7); clearTimeout(rest); rest = setTimeout(leave, 220); };
     const leave = () => on.set(0);
     addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
