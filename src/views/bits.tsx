@@ -16,13 +16,14 @@ export function Photo({ src, alt, sizes = "100vw", className, preload }: { src: 
 export function Rise({ text, className }: { text: string; className?: string }) {
   return <h1 className={cn("rise title-1", className)} aria-label={text}>{text.split(" ").map((w, i) => <span key={i} aria-hidden="true"><span style={{ "--i": i } as React.CSSProperties}>{w}&nbsp;</span></span>)}</h1>;
 }
-/** The top of a page: its name in warm light, beside a real photo that fills the other side. */
-export function PageHead({ title, children, photo }: { title: string; children?: React.ReactNode; photo: string }) {
+/** The top of a page: its name on warm sand, with a real photo that melts into it. Same build as the Home and About tops, only shorter. */
+export function PageHead({ title, children, photo, position }: { title: string; children?: React.ReactNode; photo: string; position?: string }) {
   return (
     <section className="mx-auto mb-10 max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4 lg:mb-14">
-      <div className="hero-open sunbeam grid overflow-hidden rounded-[1.75rem] bg-accent md:grid-cols-2 lg:min-h-80 lg:rounded-[2.25rem]">
-        <div className="self-center px-5 pt-8 pb-8 md:py-12 md:pr-8 md:pl-10 lg:pl-[max(3rem,calc((100vw-72rem)/2-1.25rem))] min-[96rem]:pl-[10.75rem]"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg">{children}</div>}</div>
-        <div className="relative h-48 overflow-hidden rounded-tl-[4rem] bg-secondary md:h-auto md:min-h-64 lg:rounded-tl-[7rem]"><Image src={`/photos/${photo}-4k.jpg`} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" preload className="object-cover" /></div>
+      <div className="hero-open relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-accent lg:min-h-[26rem] lg:rounded-[2.25rem]">
+        <div className="hero-photo head-photo absolute -z-10 overflow-hidden"><Image src={`/photos/${photo}-4k.jpg`} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" style={{ objectPosition: position }} /></div>
+        <span aria-hidden="true" className="hero-light head-light absolute inset-0 -z-10" />
+        <div className="mx-auto flex w-full max-w-[76.5rem] grow flex-col justify-center px-5 pt-56 pb-8 md:px-10 lg:py-12"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg text-pretty lg:max-w-[40ch]">{children}</div>}</div>
       </div>
     </section>
   );

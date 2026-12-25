@@ -107,6 +107,9 @@
 /* The opening frame: the photo on the right, fading into warm light behind the words. */
 .hero-photo { inset: 0 0 auto 0; height: 20rem; }
 .hero-light { background: linear-gradient(to bottom, transparent 11rem, var(--accent) 19rem); }
+/* The shorter tops of the other pages. */
+.head-photo { height: 15rem; }
+.head-light { background: linear-gradient(to bottom, transparent 7.5rem, var(--accent) 14rem); }
 .hero-tab { position: relative; }
 .hero-tab::before, .hero-tab::after { content: ""; position: absolute; bottom: calc(100% - 1px); width: 1.75rem; height: 1.75rem; background: radial-gradient(circle at 100% 0, transparent 1.75rem, var(--background) 1.78rem); }
 .hero-tab::before { left: 0; }
@@ -114,6 +117,8 @@
 @media (width >= 64rem) {
   .hero-photo { inset: -4% 0 0 26%; height: auto; }
   .hero-light { background: linear-gradient(97deg, var(--accent) 34%, color-mix(in srgb, var(--accent) 72%, transparent) 44%, transparent 62%); }
+  .head-photo { inset: -4% 0 0 40%; height: auto; }
+  .head-light { background: linear-gradient(97deg, var(--accent) 43%, color-mix(in srgb, var(--accent) 70%, transparent) 53%, transparent 70%); }
   .hero-tab { position: absolute; }
   /* Two small curves join the cut corner to the frame. */
   .hero-tab::before, .hero-tab::after { width: 2rem; height: 2rem; background: radial-gradient(circle at 100% 0, transparent 2rem, var(--background) 2.03rem); }
