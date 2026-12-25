@@ -6,8 +6,8 @@ const names = (list: string[]) => list.slice(0, -1).join(", ") + " and " + list.
 export const WHERE = [`Construction in ${names(AREAS.construction)}.`, `Interiors in ${names(AREAS.interiors)}.`];
 export interface Service { name: string; id: string }
 /** A few related services that share one photo. */
-export interface Field { title: string; photo: string; alt: string; items: Service[] }
-const field = (title: string, photo: string, alt: string, ...names: string[]): Field => ({ title, photo: `/photos/${photo}.jpg`, alt, items: names.map((name) => ({ name, id: slugify(name) })) });
+export interface Field { title: string; photo: string; alt: string; art: string; items: Service[] }
+const field = (title: string, photo: string, alt: string, ...names: string[]): Field => ({ title, photo: `/photos/${photo}.jpg`, alt, art: `/art/${slugify(title)}.webp`, items: names.map((name) => ({ name, id: slugify(name) })) });
 const group = (title: string, areas: string[], fields: Field[]) => ({ id: slugify(title), title, areas, fields, items: fields.flatMap((f) => f.items) });
 
 export const SERVICE_GROUPS = [
@@ -70,9 +70,9 @@ export const ABOUT = {
 };
 
 export const STEPS = [
-  { title: "Discover", text: "We measure and agree a budget.", photo: "/photos/plan-4k.jpg", alt: "Pencil on a measured building plan" },
-  { title: "Design", text: "You approve plans and samples.", photo: "/photos/tv-wall-4k.jpg", alt: "3D view of a living room TV wall" },
-  { title: "Build", text: "We build, inspect and hand over.", photo: "/photos/blp-slab-4k.jpg", alt: "BLP site team casting a concrete slab" },
+  { title: "Discover", text: "We measure and agree a budget." },
+  { title: "Design", text: "You approve plans and samples." },
+  { title: "Build", text: "We build, inspect and hand over." },
 ];
 /** BLP's own work, for the arch on the home page. */
 export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch", "anakapalli", "kitchen", "arch-cabinet", "ceiling", "indhu"].map((x) => `/photos/blp-${x}-4k.jpg`);
