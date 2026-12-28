@@ -33,6 +33,7 @@ export function Choice({ label, name, options, value, defaultValue, onChange }: 
       </Select></div>
   );
 }
+const PILL = "relative cursor-pointer rounded-full border bg-card px-4 py-2 sm:px-5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring";
 const TAP = "absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] opacity-0";
 
 /** A main choice between a few: real radio buttons drawn as wide buttons with an icon. */
@@ -51,8 +52,17 @@ export function Pills({ legend, name, options, value, onChange, error }: { error
   return (
     <fieldset className="min-w-0"><legend className="mb-2.5 font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-2">{options.map((o) => (
-        <label key={o} className="relative cursor-pointer rounded-full border bg-card px-4 py-2 sm:px-5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} aria-describedby={error ? `e-${name}` : undefined} className={TAP} />{o}</label>))}</div>
+        <label key={o} className={PILL}><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} aria-describedby={error ? `e-${name}` : undefined} className={TAP} />{o}</label>))}</div>
       {error && <p id={`e-${name}`} role="alert" className="mt-2 text-destructive">{error}</p>}
+    </fieldset>
+  );
+}
+/** The same pills, but any number can be chosen. */
+export function PillChecks({ legend, name, options, value, onChange }: { legend: React.ReactNode; name: string; options: readonly string[]; value: readonly string[]; onChange: (v: string[]) => void }) {
+  return (
+    <fieldset className="min-w-0"><legend className="mb-2.5 font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">{options.map((o) => { const on = value.includes(o); return (
+        <label key={o} className={`${PILL} flex items-center gap-1.5`}><input type="checkbox" name={name} value={o} checked={on} onChange={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])} className={TAP} />{on && <Check aria-hidden="true" className="-ml-1 size-4" strokeWidth={2.5} />}{o}</label>); })}</div>
     </fieldset>
   );
 }

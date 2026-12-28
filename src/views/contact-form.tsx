@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { modeOf } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
-import { AREAS, normalise, PACKS, PROPERTIES, START, toQuery, type Requirements } from "@/models/requirements";
+import { AREAS, normalise, PACKS, PROPERTIES, ROOMS_AND_FITTINGS, START, toQuery, type Requirements } from "@/models/requirements";
 import { floorName } from "@/presenters/requirements";
 import { Rise } from "./bits";
-import { Choice, Pills, Tiles } from "./controls";
+import { Choice, PillChecks, Pills, Tiles } from "./controls";
 import { ModePhoto } from "./mode-photo";
 import { WA_KEY } from "./whatsapp-button";
 import { WhatsAppLogo } from "./whatsapp-logo";
@@ -64,6 +64,7 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
             <div className="grid items-start gap-5 sm:grid-cols-2">{contact("Your name", "name", { autoComplete: "name" })}{contact("Phone number", "phone", { type: "tel", autoComplete: "tel" })}</div>
             <Pills legend="Where?" name="city" options={AREAS[c.mode]} value={c.location} onChange={(location) => set({ location })} />
             <Pills legend="What is it for?" name="property" options={PROPERTIES} value={c.property ?? ""} error={errors.property} onChange={(property) => { set({ property }); setErrors((e) => ({ ...e, property: undefined })); }} />
+            {c.mode === "interiors" && <PillChecks legend={<>What should we include?<Optional /></>} name="include" options={ROOMS_AND_FITTINGS} value={c.addons ?? []} onChange={(addons) => set({ addons })} />}
             <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:gap-x-5">
               <Choice label="Floors" name="floors" options={[UNSURE, ...FLOORS]} value={c.floors ? floorName(c.floors) : UNSURE} onChange={(f) => set({ floors: FLOORS.indexOf(f) + 1 || undefined })} />
               <label className="grid gap-2 font-medium">Area (sq yards)<Input name="yards" inputMode="numeric" autoComplete="off" value={area} placeholder="Like 200" className="font-normal" onChange={(e) => setArea(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>

@@ -15,7 +15,8 @@ const OLD_PROPERTIES = ["House", "Office"];
 /** Plans are shown by name only. Prices are discussed with the client. */
 export const PACKS: Record<Mode, string[]> = { construction: ["Basic", "Standard", "Premium", "Luxury"], interiors: ["Essential", "Premium", "Luxury"] };
 const WORK = ["New build", "Renovation"];
-const ROOMS_AND_FITTINGS = ["Living room", "Modular kitchen", "Wardrobes", "False ceiling", "Lighting", "Furniture"];
+/** What interiors work can include. */
+export const ROOMS_AND_FITTINGS = ["Living room", "Modular kitchen", "Wardrobes", "False ceiling", "Lighting", "Furniture"];
 export const START = ["Not sure yet", "As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Later"];
 const LIMITS = { area: [1, 999999], floors: [1, 11], bedrooms: [0, 20] } as const;
 
@@ -41,4 +42,4 @@ export function normalise(raw: Raw = {}): Requirements {
   return c;
 }
 /** What the form sends. */
-export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.pack && { pack: c.pack }), ...(c.start && c.start !== START[0] && { start: c.start }) }).toString();
+export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.mode === "interiors" && c.addons?.length && { addons: c.addons.join(",") }), ...(c.pack && { pack: c.pack }), ...(c.start && c.start !== START[0] && { start: c.start }) }).toString();
