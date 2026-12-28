@@ -9,14 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { modeOf } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
 import { AREAS, normalise, PACKS, PROPERTIES, ROOMS_AND_FITTINGS, START, toQuery, type Requirements } from "@/models/requirements";
-import { floorName } from "@/presenters/requirements";
+import { floorName, homeSize } from "@/presenters/requirements";
 import { Rise } from "./bits";
 import { Choice, PillChecks, Pills, Tiles } from "./controls";
 import { ModePhoto } from "./mode-photo";
 import { WA_KEY } from "./whatsapp-button";
 import { WhatsAppLogo } from "./whatsapp-logo";
 
-const UNSURE = "Not sure", FLOORS = Array.from({ length: 11 }, (_, i) => floorName(i + 1));
+const UNSURE = "Not sure", FLOORS = Array.from({ length: 11 }, (_, i) => floorName(i + 1)), HOMES = [1, 2, 3, 4, 5].map(homeSize);
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>;
 
 /** One short form on one screen: what, where, and how to reach the client. The photo follows the choice. */
@@ -66,8 +66,9 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
             <Pills legend="What is it for?" name="property" options={PROPERTIES} value={c.property ?? ""} error={errors.property} onChange={(property) => { set({ property }); setErrors((e) => ({ ...e, property: undefined })); }} />
             {c.mode === "interiors" && <PillChecks legend={<>What should we include?<Optional /></>} name="include" options={ROOMS_AND_FITTINGS} value={c.addons ?? []} onChange={(addons) => set({ addons })} />}
             <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:gap-x-5">
-              <Choice label="Floors" name="floors" options={[UNSURE, ...FLOORS]} value={c.floors ? floorName(c.floors) : UNSURE} onChange={(f) => set({ floors: FLOORS.indexOf(f) + 1 || undefined })} />
-              <label className="grid gap-2 font-medium">Area (sq yards)<Input name="yards" inputMode="numeric" autoComplete="off" value={area} placeholder="Like 200" className="font-normal" onChange={(e) => setArea(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+              {c.mode === "construction" ? <Choice label="Floors" name="floors" options={[UNSURE, ...FLOORS]} value={c.floors ? floorName(c.floors) : UNSURE} onChange={(f) => set({ floors: FLOORS.indexOf(f) + 1 || undefined })} />
+                : c.property !== "Retail" && <Choice label="Home size" name="bhk" options={[UNSURE, ...HOMES]} value={c.bedrooms ? homeSize(c.bedrooms) : UNSURE} onChange={(h) => set({ bedrooms: HOMES.indexOf(h) + 1 || undefined })} />}
+              <label className={`grid gap-2 font-medium ${c.mode === "interiors" && c.property === "Retail" ? "col-span-2" : ""}`}>Area (sq yards)<Input name="yards" inputMode="numeric" autoComplete="off" value={area} placeholder="Like 200" className="font-normal" onChange={(e) => setArea(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
               <div className="max-sm:col-span-2"><Choice label="Plan" name="pack" options={[UNSURE, ...PACKS[c.mode]]} value={c.pack || UNSURE} onChange={(pack) => set({ pack })} /></div>
               <div className="max-sm:col-span-2"><Choice label="When do you want to start?" name="start-when" options={START} value={c.start ?? START[0]} onChange={(when) => set({ start: when })} /></div>
             </div>

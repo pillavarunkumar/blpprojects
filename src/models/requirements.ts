@@ -1,6 +1,6 @@
 // What a client tells us about their project. Pure functions, used by the browser and the server.
 export type Mode = "construction" | "interiors";
-/** The form asks for the type of work, the city, the property, its floors and area, a plan and when to start. The rest is only on older enquiries.
+/** The form asks for the type of work, the city, the property, its floors or bedrooms, its area, a plan and when to start. The rest is only on older enquiries.
  * Area is in square yards. Floors count the ground floor. */
 export interface Requirements {
   mode: Mode; location: string; pack: string;
@@ -42,4 +42,4 @@ export function normalise(raw: Raw = {}): Requirements {
   return c;
 }
 /** What the form sends. */
-export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.mode === "interiors" && c.addons?.length && { addons: c.addons.join(",") }), ...(c.pack && { pack: c.pack }), ...(c.start && c.start !== START[0] && { start: c.start }) }).toString();
+export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.mode === "construction" ? c.floors && { floors: String(c.floors) } : c.bedrooms && c.property !== "Retail" && { bedrooms: String(c.bedrooms) }), ...(c.area && { area: String(c.area) }), ...(c.mode === "interiors" && c.addons?.length && { addons: c.addons.join(",") }), ...(c.pack && { pack: c.pack }), ...(c.start && c.start !== START[0] && { start: c.start }) }).toString();
