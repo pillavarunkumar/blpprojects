@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { pageMeta, trailData } from "@/presenters/seo";
+import { JsonLd } from "@/views/json-ld";
 import Image from "next/image";
 import { Download } from "lucide-react";
 import { BROCHURES } from "@/models/content";
 import { PageHead } from "@/views/bits";
-export const metadata: Metadata = { title: "Brochures", description: "Download BLP Luxury Projects brochures.", alternates: { canonical: "/brochures" } };
+export const metadata = pageMeta({ title: "Construction and Interior Brochures", description: "Read or download BLP Luxury Projects brochures on construction, home interiors, workplaces, materials and finishes.", path: "/brochures", photo: "/photos/blp-arch-cabinet-4k.jpg" });
 export default function Page() {
   return (
-    <><PageHead title="Brochures" photo="blp-arch-cabinet"><p>Read online, or download to keep.</p></PageHead>
+    <><JsonLd data={trailData(["Brochures", "/brochures"])} /><PageHead title="Brochures" photo="blp-arch-cabinet"><p>Read online, or download to keep.</p></PageHead>
       <ul className="wrap grid gap-4 pb-20 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">{BROCHURES.map((b, i) => (
         <li key={b.id} className={`group flex flex-col overflow-hidden rounded-2xl bg-card shadow-lg shadow-foreground/5 transition-shadow duration-500 hover:shadow-xl hover:shadow-foreground/10 lg:rounded-3xl ${i ? "" : "min-[480px]:col-span-2"}`}>
           <a href={`/brochures/${b.id}.pdf`} target="_blank" rel="noopener" className="block grow -outline-offset-4">

@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/presenters/seo";
 import Image from "next/image";
 import { STAGES } from "@/models/content";
 import { Arrive, Title } from "@/views/arrive";
 import { WorkPage } from "@/views/work-page";
-export const metadata: Metadata = { title: "Construction", description: "Planning, building construction, site management and turnkey projects by BLP Luxury Projects in Visakhapatnam, Anakapalli and Vijayanagaram.", alternates: { canonical: "/construction" } };
+export const metadata = pageMeta({ title: "Building Construction in Visakhapatnam", description: "Building construction, plans, site management and turnkey projects by BLP Luxury Projects in Visakhapatnam, Anakapalli and Vijayanagaram.", path: "/construction", photo: "/photos/blp-anakapalli-4k.jpg" });
 /** On larger screens each photo stands taller than the last, like a building going up. */
 const TALL = ["lg:h-60", "lg:h-76", "lg:h-92", "lg:h-108"];
 export default async function Page({ searchParams }: PageProps<"/construction">) {

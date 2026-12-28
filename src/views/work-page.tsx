@@ -2,8 +2,10 @@ import { SERVICE_GROUPS } from "@/models/content";
 import type { Mode } from "@/models/requirements";
 import { listProjects } from "@/models/server/projects";
 import { presentProject } from "@/presenters/project";
+import { serviceData, trailData } from "@/presenters/seo";
 import { Title } from "./arrive";
 import { ButtonLink, Invite, PageHead } from "./bits";
+import { JsonLd } from "./json-ld";
 import { ProjectCard } from "./project-card";
 import { ServiceCard } from "./service-card";
 
@@ -18,11 +20,12 @@ export async function WorkPage({ mode, service, children }: { mode: Mode; servic
   const projects = (await listProjects()).filter((p) => p.discipline.toLowerCase() === mode).map(presentProject);
   return (
     <>
+      <JsonLd data={trailData([g.title, `/${mode}`])} /><JsonLd data={serviceData(mode)} />
       <PageHead title={t.title} photo={t.photo}>
         <p>{t.line}</p><p className="mt-1 text-base text-muted-foreground">{g.areas.join(", ")}</p>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href={contact}>Contact us</ButtonLink>{projects.length > 0 && <ButtonLink href="#work" look="outline">See our work</ButtonLink>}</div>
       </PageHead>
-      <section className="wrap pb-16 lg:pb-24"><Title text="What we do" tint={1} className="mb-6 lg:mb-8" />
+      <section className="wrap pb-16 lg:pb-24"><Title text={`${mode === "construction" ? "Construction" : "Interior"} services`} tint={1} className="mb-6 lg:mb-8" />
         <div className="grid gap-5 md:grid-cols-2 lg:gap-7">{g.fields.map((f) => <ServiceCard key={f.title} f={f} chosen={typeof service === "string" ? service : undefined} />)}</div>
       </section>
       {children}

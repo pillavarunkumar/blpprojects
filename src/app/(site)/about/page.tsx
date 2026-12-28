@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMeta, trailData } from "@/presenters/seo";
+import { JsonLd } from "@/views/json-ld";
 import Image from "next/image";
 import { Clock3, Gem, HardHat, Headset, PencilRuler } from "lucide-react";
 import { ABOUT } from "@/models/content";
@@ -9,7 +10,7 @@ import { Count } from "@/views/count";
 import { Sketch } from "@/views/sketch";
 import { People } from "@/views/people";
 import { ServicePanels } from "@/views/services-panels";
-export const metadata: Metadata = { title: "About", description: "BLP Luxury Projects has worked in construction for over 30 years. We build homes and interiors in and around Visakhapatnam.", alternates: { canonical: "/about" } };
+export const metadata = pageMeta({ title: "About Us, 30 Years of Excellence", description: "Meet the people behind BLP Luxury Projects. We have 30 years of experience and build homes and interiors in and around Visakhapatnam.", path: "/about", photo: "/photos/blp-anakapalli-4k.jpg" });
 /** The step drawing that goes with each promise. */
 const DRAWN = ["Talk to us", "Design", "Build"];
 const ICONS = [HardHat, Gem, Clock3, PencilRuler, Headset];
@@ -19,7 +20,7 @@ export default async function Page() {
   const figures = ([["Homes", s.homes], ["Workplaces", s.workplaces]] as const).filter(([, n]) => n > 0);
   const team = [[s.designLead, "Design"], [s.buildLead, "Construction"]].filter(([n]) => n);
   return (
-    <>
+    <><JsonLd data={trailData(["About", "/about"])} />
       <section className="mx-auto max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4"><div className="hero-open relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-accent lg:min-h-[min(36rem,calc(100svh-6.5rem))] lg:rounded-[2.25rem]">
         <div className="hero-photo absolute -z-10 overflow-hidden"><Image src="/photos/blp-anakapalli-4k.jpg" alt="BLP building in Anakapalli with long balconies" fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" /></div>
         <span aria-hidden="true" className="hero-light absolute inset-0 -z-10" />

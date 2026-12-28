@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/presenters/seo";
 import { MAKEOVER } from "@/models/content";
 import { Title } from "@/views/arrive";
 import { Compare } from "@/views/compare";
 import { Rooms } from "@/views/rooms";
 import { WorkPage } from "@/views/work-page";
-export const metadata: Metadata = { title: "Interiors", description: "Interior design, modular kitchens, wardrobes, false ceilings and 3D views by BLP Luxury Projects in Visakhapatnam, Vijayawada and Hyderabad.", alternates: { canonical: "/interiors" } };
+export const metadata = pageMeta({ title: "Interior Design in Visakhapatnam", description: "Interior design, modular kitchens, wardrobes, false ceilings and 3D views by BLP Luxury Projects in Visakhapatnam, Vijayawada and Hyderabad.", path: "/interiors", photo: "/photos/blp-living-4k.jpg" });
 export default async function Page({ searchParams }: PageProps<"/interiors">) {
   return (
     <WorkPage mode="interiors" service={(await searchParams).service}>

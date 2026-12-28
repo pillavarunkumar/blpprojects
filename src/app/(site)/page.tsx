@@ -3,6 +3,7 @@ import { listProjects } from "@/models/server/projects";
 import { listReviews } from "@/models/server/reviews";
 import { getStudio } from "@/models/server/settings";
 import { presentProject } from "@/presenters/project";
+import { HOME_META, pageMeta } from "@/presenters/seo";
 import { Title } from "@/views/arrive";
 import { ButtonLink } from "@/views/bits";
 import { Compare } from "@/views/compare";
@@ -17,6 +18,7 @@ import { Reviews } from "@/views/reviews";
 import { Rooms } from "@/views/rooms";
 import { ServiceTiles } from "@/views/service-tiles";
 
+export const metadata = { ...pageMeta({ ...HOME_META, path: "/" }), title: { absolute: HOME_META.title } };
 /** A section's title, with one plain sentence beside it. */
 const Head = ({ text, tint, children }: { text: string; tint: number; children: React.ReactNode }) => <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-2 lg:mb-9"><Title text={text} tint={tint} /><p className="text-muted-foreground lg:text-lg">{children}</p></div>;
 export default async function Home() {

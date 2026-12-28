@@ -93,6 +93,8 @@ export const STEPS = [
   { title: "Build", text: "We build and supervise your site, stage by stage." },
   { title: "Handover", text: "We inspect everything, then hand you the keys." },
 ];
+/** What each photo shows, by its path. For screen readers and image search. */
+export const PHOTO_ALT: Record<string, string> = Object.fromEntries([...SERVICE_GROUPS.flatMap((g) => g.fields), ...ROOMS, ...STAGES, ...ABOUT.sites].map((x) => [x.photo, x.alt]));
 /** BLP's own work, for the arch on the home page. */
 export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch", "anakapalli", "kitchen", "arch-cabinet", "ceiling", "indhu"].map((x) => `/photos/blp-${x}-4k.jpg`);
 

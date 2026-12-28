@@ -10,6 +10,7 @@ import { checkReview, putReview, ratingOf, starsOf } from "../src/models/review.
 import { enquiryMessage, showPhone, socialLink, telLink, waLink, waNumber } from "../src/presenters/whatsapp.ts";
 import { describe } from "../src/presenters/requirements.ts";
 import { presentEnquiry } from "../src/presenters/enquiry.ts";
+import { businessData, HOME_META, projectMeta, serviceData, sharePhoto, trailData } from "../src/presenters/seo.ts";
 import type { Enquiry } from "../src/models/enquiry.ts";
 
 test("requirements survive a link, and bad values are made safe", () => {
@@ -95,4 +96,15 @@ test("reviews need real words, a name and the client's consent", () => {
   const a = { id: "a", ...r }, b = { id: "b", ...r };
   assert.deepEqual(putReview([a], b).map((x) => x.id), ["b", "a"]);
   assert.equal(putReview([b, a], { ...a, name: "Ravi" })[1].name, "Ravi");
+});
+
+test("search details are complete, and never invent anything", () => {
+  assert.ok(HOME_META.title.length <= 65 && HOME_META.description.length <= 170);
+  const m = projectMeta({ id: 1, slug: "a-home", name: "A home", city: "", sector: "Residential", discipline: "Interiors", summary: "Warm rooms.", finishes: "", photo: "/photos/x.jpg", sample: 0, published: 1, sort: 0 });
+  assert.equal(m.title, "A home: Residential interiors"); assert.equal(m.alternates?.canonical, "/projects/a-home");
+  assert.match(sharePhoto("/photos/x.jpg"), /url=%2Fphotos%2Fx\.jpg&w=1200/); assert.equal(sharePhoto("https://x.test/a.jpg"), "https://x.test/a.jpg");
+  const b = JSON.stringify(businessData({ address: "3-17, Gopalapatnam, Visakhapatnam", phone: "9121423338", email: "", instagram: "", facebook: "" }));
+  assert.match(b, /"streetAddress":"3-17, Gopalapatnam"/); assert.doesNotMatch(b, /rating|review|price/i);
+  assert.deepEqual(serviceData("interiors").areaServed.map((a) => a.name), ["Visakhapatnam", "Vijayawada", "Hyderabad"]);
+  assert.deepEqual(trailData(["Projects", "/projects"]).itemListElement.map((x) => x.position), [1, 2]);
 });

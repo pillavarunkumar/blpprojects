@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { PHOTO_ALT } from "@/models/content";
 import { cn } from "@/lib/utils";
 import { Title } from "./arrive";
 
@@ -21,7 +22,7 @@ export function PageHead({ title, children, photo, position }: { title: string; 
   return (
     <section className="mx-auto mb-10 max-w-[96rem] px-3 pt-3 md:px-5 md:pt-4 lg:mb-14">
       <div className="hero-open relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-accent lg:min-h-[26rem] lg:rounded-[2.25rem]">
-        <div className="hero-photo head-photo absolute -z-10 overflow-hidden"><Image src={`/photos/${photo}-4k.jpg`} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" style={{ objectPosition: position }} /></div>
+        <div className="hero-photo head-photo absolute -z-10 overflow-hidden"><Image src={`/photos/${photo}-4k.jpg`} alt={PHOTO_ALT[`/photos/${photo}-4k.jpg`] ?? ""} fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" style={{ objectPosition: position }} /></div>
         <span aria-hidden="true" className="hero-light head-light absolute inset-0 -z-10" />
         <div className="mx-auto flex w-full max-w-[75.5rem] grow flex-col justify-center px-5 pt-56 pb-8 md:px-7 lg:py-12"><Rise text={title} className="max-w-[24ch]" />{children && <div className="focus-now mt-4 text-lg text-pretty lg:max-w-[40ch]">{children}</div>}</div>
       </div>
@@ -29,7 +30,7 @@ export function PageHead({ title, children, photo, position }: { title: string; 
   );
 }
 /** The last word on a page: what to do next, beside a photo that is left clear. */
-export function Invite({ title, text = "Share a few details and we will contact you.", photo = "/photos/blp-anakapalli-4k.jpg", alt = "", contact = "/contact", more = ["/projects", "See projects"] }: { title: string; text?: string; photo?: string; alt?: string; contact?: string; more?: [href: string, label: string] }) {
+export function Invite({ title, text = "Share a few details and we will contact you.", photo = "/photos/blp-anakapalli-4k.jpg", alt = PHOTO_ALT[photo] ?? "", contact = "/contact", more = ["/projects", "See projects"] }: { title: string; text?: string; photo?: string; alt?: string; contact?: string; more?: [href: string, label: string] }) {
   return (
     <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5">
       <div className="sunbeam @container grid overflow-hidden rounded-[1.75rem] bg-secondary lg:grid-cols-[5fr_7fr] lg:rounded-[2.25rem]">

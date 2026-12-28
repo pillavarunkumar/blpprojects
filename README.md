@@ -29,6 +29,7 @@ Two ways to keep enquiries, uploads, settings and projects:
 | Setting | Use |
 | --- | --- |
 | `SITE_URL` | Public address, such as https://example.com |
+| `GOOGLE_SITE_VERIFICATION` | Code from Google Search Console, to prove the site is yours (optional) |
 | `DATABASE_URL` | Postgres address. When set, everything is kept there instead of in `data` |
 | `ADMIN_PASSWORD` | Admin password, instead of `npm run admin` |
 | `DATA_DIR` | Where data is kept. Default `data` |
