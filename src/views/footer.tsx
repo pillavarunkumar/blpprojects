@@ -54,7 +54,7 @@ export async function Footer() {
           <Column title="Pages">{LINKS.map(([h, l]) => <Link key={h} href={h} className="hover:underline">{l}</Link>)}</Column>
           <Column title="Connect"><Accounts s={s} /></Column>
         </div>
-        <p className="border-t border-foreground/15 pt-5 text-sm">© {new Date().getFullYear()} BLP Luxury Projects</p>
+        <p className="border-t border-foreground/15 pt-5 text-sm">© {new Date().getFullYear()} <strong className="font-semibold text-heading">BLP Luxury Projects Private Limited</strong></p>
       </div>
     </footer>
   );
