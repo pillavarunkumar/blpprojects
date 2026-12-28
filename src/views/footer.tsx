@@ -16,10 +16,10 @@ const ICONS = {
 const Icon = ({ name }: { name: keyof typeof ICONS }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="mt-[0.2em] size-4.5 shrink-0 text-primary"><path d={ICONS[name]} /></svg>;
 const row = "inline-flex items-start gap-2.5";
 /** Where to find us, and how to call or write. Anything left empty is hidden. */
-export function Reach({ s, inline }: { s: Studio; inline?: boolean }) {
+export function Reach({ s }: { s: Studio }) {
   return (
     <address className="grid justify-items-start gap-2 not-italic">
-      <a href={mapLink(s.address)} target="_blank" rel="noopener" className={`${row} hover:underline`}><Icon name="Location" /><span className={inline ? "text-pretty" : "max-w-80 text-pretty"}>{s.address}</span></a>
+      <a href={mapLink(s.address)} target="_blank" rel="noopener" className={`${row} hover:underline`}><Icon name="Location" /><span className="max-w-80 text-pretty">{s.address}</span></a>
       {s.phone && <a href={telLink(s.phone)} className={`${row} hover:underline`}><Icon name="Phone" />{showPhone(s.phone)}</a>}
       {s.email && <a href={`mailto:${s.email}`} className={`${row} hover:underline`}><Icon name="Email" /><span className="min-w-0 [overflow-wrap:anywhere]">{s.email}</span></a>}
     </address>
@@ -32,11 +32,6 @@ function Account({ name, href }: { name: "WhatsApp" | "Instagram" | "Facebook"; 
 }
 function Accounts({ s }: { s: Studio }) {
   return <>{waLink(s.whatsapp) && <Account name="WhatsApp" href={waLink(s.whatsapp, HELLO)} />}<Account name="Instagram" href={s.instagram} /><Account name="Facebook" href={s.facebook} /></>;
-}
-/** The same details for the top of the Contact page. */
-export async function ContactLines() {
-  const s = await getStudio();
-  return <div className="mt-5 text-base text-foreground"><Reach s={s} inline />{s.hours && <p className="mt-2">{s.hours}</p>}</div>;
 }
 
 const LINKS = [["/projects", "Projects"], ["/services", "Services"], ["/contact", "Contact"]];

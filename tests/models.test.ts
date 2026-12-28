@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalise, PACKS, RATES, toQuery } from "../src/models/requirements.ts";
+import { normalise, PACKS, toQuery } from "../src/models/requirements.ts";
 import { csvCell, readEnquiry, validateContact, validateEnquiry } from "../src/models/enquiry.ts";
 import { slugify } from "../src/models/project.ts";
 import { areasFor, BROCHURES, mainService, modeOf, ROOMS, SERVICE_MENU, SERVICES } from "../src/models/content.ts";
@@ -20,7 +20,7 @@ test("requirements survive a link, and bad values are made safe", () => {
   const bad = normalise({ area: "-5", pack: "__proto__", location: "constructor", floors: "abc", addons: "toString", start: "<b>" });
   assert.deepEqual([bad.area, bad.pack, bad.floors, bad.addons, bad.start], [10, "Basic", 1, [], "Not sure yet"]);
   assert.deepEqual(describe(normalise({ floors: 3 })), [["Property", "House"], ["Package", "Basic"], ["Type of work", "New build"], ["Floors", "G+2"]]);
-  assert.deepEqual(PACKS.construction.map((p) => RATES[p]), [1699, 1799, 1899, 2200]);
+  assert.deepEqual(PACKS.construction, ["Basic", "Standard", "Premium", "Luxury"]);
   assert.deepEqual(describe(normalise({ mode: "interiors", addons: "Lighting" })).at(-1), ["Include", "Lighting"]);
 });
 test("saved requirements show without prices, old entries too", () => {

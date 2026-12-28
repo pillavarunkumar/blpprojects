@@ -98,6 +98,11 @@
 .focus-word { transition: opacity 0.8s, filter 0.8s, translate 0.8s; transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 60ms); }
 :is(h2, h3) > .focus-word { display: inline-block; }
 [data-arrive="wait"] .focus-word { opacity: 0; filter: blur(12px); translate: 0 0.5rem; }
+/* The contact form: a new step slides in, and a changed answer lights up. */
+.step-in:not([hidden]) { animation: step-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes step-in { from { opacity: 0; transform: translateX(1.25rem); } }
+.fresh { animation: fresh 0.9s ease-out; }
+@keyframes fresh { from { color: var(--gold-line); } }
 /* The camera moves slowly closer. */
 @keyframes closer { from { scale: 1; } to { scale: 1.09; } }
 .closer { animation: closer 9s linear both; }

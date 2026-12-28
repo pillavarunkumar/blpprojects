@@ -9,9 +9,8 @@ export interface Requirements {
 export const AREAS: Record<Mode, string[]> = { construction: ["Visakhapatnam", "Anakapalli", "Vijayanagaram"], interiors: ["Visakhapatnam", "Vijayawada", "Hyderabad"] };
 export const ALL_AREAS = [...new Set([...AREAS.construction, ...AREAS.interiors])];
 export const PROPERTIES = ["House", "Apartment", "Office", "Retail"];
+/** Plans are shown by name only. Prices are discussed with the client. */
 export const PACKS: Record<Mode, string[]> = { construction: ["Basic", "Standard", "Premium", "Luxury"], interiors: ["Essential", "Premium", "Luxury"] };
-/** Construction rates in rupees per square foot. Interior packages have no fixed rate. */
-export const RATES: Record<string, number> = { Basic: 1699, Standard: 1799, Premium: 1899, Luxury: 2200 };
 export const WORK = ["New build", "Renovation"];
 export const ROOMS_AND_FITTINGS = ["Living room", "Modular kitchen", "Wardrobes", "False ceiling", "Lighting", "Furniture"];
 export const START = ["Not sure yet", "As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Later"];
