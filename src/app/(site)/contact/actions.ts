@@ -21,6 +21,8 @@ export async function sendEnquiry(data: FormData): Promise<{ ref: string; whatsa
   const errors = validateEnquiry(lead);
   if (!c.property) errors.property = "Choose the type of property.";
   if (Object.keys(errors).length) return { errors };
+  // Checked first, because older enquiries gave a date here.
+  lead.start = c.start ?? "";
   const studio = await getStudio();
   let ref = "";
   // If saving fails, the client still gets the WhatsApp message, so the enquiry is not lost.

@@ -1,6 +1,6 @@
 // What a client tells us about their project. Pure functions, used by the browser and the server.
 export type Mode = "construction" | "interiors";
-/** The form asks for the type of work, the city, the property, its floors and area, and a plan. The rest is only on older enquiries.
+/** The form asks for the type of work, the city, the property, its floors and area, a plan and when to start. The rest is only on older enquiries.
  * Area is in square yards. Floors count the ground floor. */
 export interface Requirements {
   mode: Mode; location: string; pack: string;
@@ -16,7 +16,7 @@ const OLD_PROPERTIES = ["House", "Office"];
 export const PACKS: Record<Mode, string[]> = { construction: ["Basic", "Standard", "Premium", "Luxury"], interiors: ["Essential", "Premium", "Luxury"] };
 const WORK = ["New build", "Renovation"];
 const ROOMS_AND_FITTINGS = ["Living room", "Modular kitchen", "Wardrobes", "False ceiling", "Lighting", "Furniture"];
-const START = ["Not sure yet", "As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Later"];
+export const START = ["Not sure yet", "As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Later"];
 const LIMITS = { area: [1, 999999], floors: [1, 11], bedrooms: [0, 20] } as const;
 
 type Raw = Record<string, unknown>;
@@ -41,4 +41,4 @@ export function normalise(raw: Raw = {}): Requirements {
   return c;
 }
 /** What the form sends. */
-export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.pack && { pack: c.pack }) }).toString();
+export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.pack && { pack: c.pack }), ...(c.start && c.start !== START[0] && { start: c.start }) }).toString();

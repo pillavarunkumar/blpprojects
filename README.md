@@ -56,6 +56,8 @@ BLP's own work, taken from its public Instagram posts and reels. Files start wit
 
 The rest are from Unsplash, under the Unsplash License (free for business use, no credit needed). These are stock photos, not BLP projects.
 
+- `contact-villa-4k.jpg`: Akkash Shah, a resort in Rajkot, https://unsplash.com/photos/INjFL9qAHlo
+- `contact-living-4k.jpg`: Rishi Raj Khare, a home interior in Chhattisgarh, https://unsplash.com/photos/-_HcP7vtW70
 - `vizag-homes.jpg`: sai pixels, Visakhapatnam, https://unsplash.com/photos/3iAFxfDf0jU
 - `vizag-coast-4k.jpg`: John Vimal Velpula, Visakhapatnam, https://unsplash.com/photos/gSZK-gG2iik
 - `site.jpg`: Saumya jain, Ahmedabad, https://unsplash.com/photos/2wqCQc9WpIw

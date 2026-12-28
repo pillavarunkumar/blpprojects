@@ -13,7 +13,7 @@ import { presentEnquiry } from "../src/presenters/enquiry.ts";
 import type { Enquiry } from "../src/models/enquiry.ts";
 
 test("requirements survive a link, and bad values are made safe", () => {
-  for (const q of [{ location: "Anakapalli", pack: "Premium" }, { property: "Villa", floors: "3", area: "240" }, { mode: "interiors", location: "Hyderabad" }, {}]) {
+  for (const q of [{ location: "Anakapalli", pack: "Premium" }, { property: "Villa", floors: "3", area: "240", start: "In 1 to 3 months" }, { mode: "interiors", location: "Hyderabad" }, {}]) {
     const c = normalise(q);
     assert.deepEqual(normalise(Object.fromEntries(new URLSearchParams(toQuery(c)))), c);
   }

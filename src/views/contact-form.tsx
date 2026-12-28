@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { modeOf } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
-import { AREAS, normalise, PACKS, PROPERTIES, toQuery, type Requirements } from "@/models/requirements";
+import { AREAS, normalise, PACKS, PROPERTIES, START, toQuery, type Requirements } from "@/models/requirements";
 import { floorName } from "@/presenters/requirements";
 import { Rise } from "./bits";
 import { Choice, Pills, Tiles } from "./controls";
@@ -59,17 +59,18 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
         <div className="mx-auto grid w-full max-w-[75.5rem] gap-3 p-2 md:gap-5 md:px-7 md:py-7 lg:grid-cols-[6fr_5fr] ">
           <form onSubmit={submit} noValidate className="order-2 grid min-w-0 content-start gap-6 rounded-[1.4rem] bg-card p-5 shadow-xl shadow-foreground/5 sm:p-8 lg:order-1 lg:rounded-3xl lg:px-10 lg:py-9">
             <div><Rise text="Tell us what you need" /><p className="focus-now mt-2 text-lg">{about ? <>About <strong className="font-semibold text-heading">{about}</strong>. We will contact you.</> : "It takes a minute. We will contact you."}</p></div>
-            <div className="grid items-start gap-5 sm:grid-cols-2">{contact("Your name", "name", { autoComplete: "name" })}{contact("Phone number", "phone", { type: "tel", autoComplete: "tel" })}</div>
             <Tiles legend="Type of project" name="mode" options={["Construction", "Interiors"]} value={c.mode === "interiors" ? "Interiors" : "Construction"} onChange={(m) => set({ mode: m === "Interiors" ? "interiors" : "construction" })}
               picture={(o) => { const Icon = o === "Interiors" ? Sofa : Building2; return <Icon aria-hidden="true" className="size-6" strokeWidth={1.6} />; }} />
+            <div className="grid items-start gap-5 sm:grid-cols-2">{contact("Your name", "name", { autoComplete: "name" })}{contact("Phone number", "phone", { type: "tel", autoComplete: "tel" })}</div>
             <Pills legend="Where?" name="city" options={AREAS[c.mode]} value={c.location} onChange={(location) => set({ location })} />
             <Pills legend="What is it for?" name="property" options={PROPERTIES} value={c.property ?? ""} error={errors.property} onChange={(property) => { set({ property }); setErrors((e) => ({ ...e, property: undefined })); }} />
-            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">
+            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:gap-x-5">
               <Choice label="Floors" name="floors" options={[UNSURE, ...FLOORS]} value={c.floors ? floorName(c.floors) : UNSURE} onChange={(f) => set({ floors: FLOORS.indexOf(f) + 1 || undefined })} />
               <label className="grid gap-2 font-medium">Area (sq yards)<Input name="yards" inputMode="numeric" autoComplete="off" value={area} placeholder="Like 200" className="font-normal" onChange={(e) => setArea(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
               <div className="max-sm:col-span-2"><Choice label="Plan" name="pack" options={[UNSURE, ...PACKS[c.mode]]} value={c.pack || UNSURE} onChange={(pack) => set({ pack })} /></div>
+              <div className="max-sm:col-span-2"><Choice label="When do you want to start?" name="start-when" options={START} value={c.start ?? START[0]} onChange={(when) => set({ start: when })} /></div>
             </div>
-            <label className="grid gap-2 font-medium"><span>Anything else?<Optional /></span><Textarea name="description" rows={1} maxLength={3000} placeholder="Rooms, timing or your idea" className="min-h-12 py-2.5 font-normal" /></label>
+            <label className="grid gap-2 font-medium"><span>Anything else?<Optional /></span><Textarea name="description" rows={1} maxLength={3000} placeholder="Rooms, budget or your idea" className="min-h-12 py-2.5 font-normal" /></label>
             <input type="hidden" name="type" value={about} />
             <input type="hidden" name="requirements" value={toQuery({ ...c, area: Number(area) || undefined })} />
             <div className="hidden" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
