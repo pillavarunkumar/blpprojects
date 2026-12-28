@@ -73,7 +73,7 @@ export const ABOUT = {
   intro: "BLP Luxury Projects builds homes and interiors in and around Visakhapatnam.",
   // Put a portrait in public/people and its path in "photo". Until then the initials show.
   people: [
-    { name: "B. Santhosh", initials: "BS", photo: "", role: "CEO, BLP Luxury Projects", text: "Leads the BLP team." },
+    { name: "B. Santhosh", initials: "BS", photo: "/people/b-santhosh-4k.jpg", role: "CEO, BLP Luxury Projects", text: "Leads the BLP team." },
     { name: "B. Satyanarayana", initials: "BS", photo: "", role: "Professional expertise", text: "Brings years of experience to BLP projects." },
   ],
   promise: [["We listen", "To your needs."], ["We design", "To your specifications."], ["We build", "To your dreams."]],

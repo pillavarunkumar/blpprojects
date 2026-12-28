@@ -15,7 +15,7 @@ export function People({ years }: { years: number }) {
         </div>
         <ul className="grid divide-y px-5 md:px-8 lg:px-12">{ABOUT.people.map((p, i) => (
           <li key={p.name} className="focus-word flex items-center gap-5 py-8 md:gap-8 lg:py-10" style={{ "--i": i * 3 } as React.CSSProperties}>
-            <span className="relative grid h-28 w-22 shrink-0 place-items-center overflow-hidden rounded-t-full bg-primary pt-3 font-heading text-3xl text-primary-foreground ring-1 ring-honey ring-offset-4 ring-offset-card md:h-36 md:w-28 md:text-4xl">{p.photo ? <Image src={p.photo} alt={p.name} fill sizes="14rem" className="object-cover object-top" /> : <span aria-hidden="true">{p.initials}</span>}</span>
+            <span className="relative grid h-28 w-22 shrink-0 place-items-center overflow-hidden rounded-t-full bg-primary pt-3 font-heading text-3xl text-primary-foreground ring-1 ring-honey ring-offset-4 ring-offset-card md:h-44 md:w-34 md:text-4xl">{p.photo ? <Image src={p.photo} alt={p.name} fill sizes="18rem" className="object-cover object-top" /> : <span aria-hidden="true">{p.initials}</span>}</span>
             <div className="min-w-0"><h3 className="title-2">{p.name}</h3><p className="mt-1.5 font-medium text-primary">{p.role}</p><p className="mt-2 max-w-[34ch] text-muted-foreground">{p.text}</p></div>
           </li>))}</ul>
       </Arrive>
