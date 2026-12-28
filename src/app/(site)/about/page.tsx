@@ -7,6 +7,7 @@ import { Arrive, Title } from "@/views/arrive";
 import { ButtonLink, Invite, Photo, Rise } from "@/views/bits";
 import { Count } from "@/views/count";
 import { Sketch } from "@/views/sketch";
+import { People } from "@/views/people";
 import { ServicePanels } from "@/views/services-panels";
 export const metadata: Metadata = { title: "About", description: "BLP Luxury Projects has worked in construction for over 30 years. We build homes and interiors in and around Visakhapatnam.", alternates: { canonical: "/about" } };
 /** The step drawing that goes with each promise. */
@@ -23,12 +24,13 @@ export default async function Page() {
         <div className="hero-photo absolute -z-10 overflow-hidden"><Image src="/photos/blp-anakapalli-4k.jpg" alt="BLP building in Anakapalli with long balconies" fill sizes="(min-width: 1024px) 70vw, 100vw" preload className="closer object-cover" /></div>
         <span aria-hidden="true" className="hero-light absolute inset-0 -z-10" />
         <div className="mx-auto flex w-full max-w-[75.5rem] grow flex-col justify-center px-5 pt-76 pb-8 md:px-7 lg:py-10">
-          <Rise text={s.years ? `${s.years}+ years in construction` : "About BLP"} className="max-w-[10ch]" />
+          <Rise text="About BLP" className="max-w-[10ch]" />
           <p className="focus-now mt-4 max-w-[30ch] text-lg">{ABOUT.intro}</p>
           <div className="focus-now mt-7 flex flex-wrap gap-3"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
         </div>
       </div></section>
-      <section className="wrap section"><Title text="Our promise" tint={1} className="mb-6 lg:mb-8" />
+      <People years={s.years} />
+      <section className="wrap section pt-0"><Title text="Our promise" tint={1} className="mb-6 lg:mb-8" />
         <Arrive><ul className="grid gap-4 md:grid-cols-3 lg:gap-5">{ABOUT.promise.map(([title, text], i) => <li key={title} className="focus-word flex items-center gap-4 rounded-2xl bg-card p-4 shadow-lg shadow-foreground/5 md:block md:p-6 lg:rounded-3xl lg:p-8" style={{ "--i": i * 3 } as React.CSSProperties}><Sketch of={DRAWN[i]} className="w-28 shrink-0 md:w-full" /><div className="md:mt-3 md:text-center"><h3 className="title-2">{title}</h3><p className="mt-1.5 text-muted-foreground">{text}</p></div></li>)}</ul></Arrive>
       </section>
       <section className="section bg-muted"><div className="wrap"><Title text="What you get" tint={2} className="mb-6 lg:mb-8" />

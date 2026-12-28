@@ -71,6 +71,10 @@ export const STAGES = [
 /** Taken from BLP's own Instagram and Facebook pages, December 2026. Update "sites" as work moves on. */
 export const ABOUT = {
   intro: "BLP Luxury Projects builds homes and interiors in and around Visakhapatnam.",
+  people: [
+    { name: "Santhosh", initials: "S", role: "CEO, BLP Luxury Projects", text: "Leads the BLP team." },
+    { name: "B. Satyanarayana", initials: "BS", role: "Professional expertise", text: "Brings years of experience to BLP projects." },
+  ],
   promise: [["We listen", "To your needs."], ["We design", "To your specifications."], ["We build", "To your dreams."]],
   values: [["Quality construction", "Supervised on site."], ["Premium materials", "You approve the samples."], ["Timely delivery", "Planned stage by stage."], ["Modern designs", "Seen in 3D first."], ["End-to-end support", "One team throughout."]],
   sites: [
