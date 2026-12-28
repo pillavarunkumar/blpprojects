@@ -1,6 +1,6 @@
 // What a client tells us about their project. Pure functions, used by the browser and the server.
 export type Mode = "construction" | "interiors";
-/** The form asks for the type of work, the city and, if the client likes, a plan. The rest is only on older enquiries.
+/** The form asks for the type of work, the city, the property, its floors and area, and a plan. The rest is only on older enquiries.
  * Area is in square yards. Floors count the ground floor. */
 export interface Requirements {
   mode: Mode; location: string; pack: string;
@@ -9,13 +9,15 @@ export interface Requirements {
 /** Cities we serve, by type of work. */
 export const AREAS: Record<Mode, string[]> = { construction: ["Visakhapatnam", "Anakapalli", "Vijayanagaram"], interiors: ["Visakhapatnam", "Vijayawada", "Hyderabad"] };
 export const ALL_AREAS = [...new Set([...AREAS.construction, ...AREAS.interiors])];
-const PROPERTIES = ["House", "Apartment", "Office", "Retail"];
+export const PROPERTIES = ["Apartment", "Individual house", "Villa", "Retail"];
+/** Names used on older enquiries. */
+const OLD_PROPERTIES = ["House", "Office"];
 /** Plans are shown by name only. Prices are discussed with the client. */
 export const PACKS: Record<Mode, string[]> = { construction: ["Basic", "Standard", "Premium", "Luxury"], interiors: ["Essential", "Premium", "Luxury"] };
 const WORK = ["New build", "Renovation"];
 const ROOMS_AND_FITTINGS = ["Living room", "Modular kitchen", "Wardrobes", "False ceiling", "Lighting", "Furniture"];
 const START = ["Not sure yet", "As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Later"];
-const LIMITS = { area: [10, 12000], floors: [1, 11], bedrooms: [0, 20] } as const;
+const LIMITS = { area: [1, 999999], floors: [1, 11], bedrooms: [0, 20] } as const;
 
 type Raw = Record<string, unknown>;
 const pick = (v: unknown, list: string[]) => (list.includes(v as string) ? (v as string) : list[0]);
@@ -29,7 +31,7 @@ export function normalise(raw: Raw = {}): Requirements {
   const mode: Mode = raw.mode === "interiors" ? "interiors" : "construction";
   const given = (k: string) => raw[k] != null && raw[k] !== "";
   const c: Requirements = { mode, location: pick(raw.location, AREAS[mode]), pack: PACKS[mode].includes(raw.pack as string) ? (raw.pack as string) : "" };
-  if (given("property")) c.property = pick(raw.property, PROPERTIES);
+  if ([...PROPERTIES, ...OLD_PROPERTIES].includes(raw.property as string)) c.property = raw.property as string;
   if (given("area")) c.area = num(raw.area, LIMITS.area, 150);
   if (given("work")) c.work = pick(raw.work, WORK);
   if (given("floors")) c.floors = num(raw.floors, LIMITS.floors, 1);
@@ -39,4 +41,4 @@ export function normalise(raw: Raw = {}): Requirements {
   return c;
 }
 /** What the form sends. */
-export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.pack && { pack: c.pack }) }).toString();
+export const toQuery = (c: Requirements) => new URLSearchParams({ mode: c.mode, location: c.location, ...(c.property && { property: c.property }), ...(c.floors && { floors: String(c.floors) }), ...(c.area && { area: String(c.area) }), ...(c.pack && { pack: c.pack }) }).toString();

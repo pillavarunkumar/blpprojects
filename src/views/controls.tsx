@@ -47,11 +47,12 @@ export function Tiles({ legend, name, options, value, onChange, picture }: { leg
   );
 }
 /** Short choices as pills. */
-export function Pills({ legend, name, options, value, onChange }: { legend: React.ReactNode; name: string; options: readonly string[]; value: string; onChange: (v: string) => void }) {
+export function Pills({ legend, name, options, value, onChange, error }: { error?: string; legend: React.ReactNode; name: string; options: readonly string[]; value: string; onChange: (v: string) => void }) {
   return (
     <fieldset className="min-w-0"><legend className="mb-2.5 font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-2">{options.map((o) => (
-        <label key={o} className="relative cursor-pointer rounded-full border bg-card px-4 py-2 sm:px-5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className={TAP} />{o}</label>))}</div>
+        <label key={o} className="relative cursor-pointer rounded-full border bg-card px-4 py-2 sm:px-5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} aria-describedby={error ? `e-${name}` : undefined} className={TAP} />{o}</label>))}</div>
+      {error && <p id={`e-${name}`} role="alert" className="mt-2 text-destructive">{error}</p>}
     </fieldset>
   );
 }

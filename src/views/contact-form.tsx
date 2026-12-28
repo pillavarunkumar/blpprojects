@@ -8,20 +8,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { modeOf } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
-import { AREAS, normalise, PACKS, toQuery, type Requirements } from "@/models/requirements";
-import { area as yards } from "@/presenters/requirements";
+import { AREAS, normalise, PACKS, PROPERTIES, toQuery, type Requirements } from "@/models/requirements";
+import { floorName } from "@/presenters/requirements";
 import { Rise } from "./bits";
-import { Pills, Tiles } from "./controls";
+import { Choice, Pills, Tiles } from "./controls";
 import { ModePhoto } from "./mode-photo";
 import { WA_KEY } from "./whatsapp-button";
 import { WhatsAppLogo } from "./whatsapp-logo";
 
+const UNSURE = "Not sure", FLOORS = Array.from({ length: 11 }, (_, i) => floorName(i + 1));
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>;
 
 /** One short form on one screen: what, where, and how to reach the client. The photo follows the choice. */
 export function ContactForm({ start, service, whatsapp, children }: { start: Requirements; service: string; whatsapp: boolean; children?: React.ReactNode }) {
   const router = useRouter();
   const [c, setC] = useState(start), [busy, startTransition] = useTransition();
+  const [area, setArea] = useState(start.area ? String(start.area) : "");
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const set = (patch: Partial<Requirements>) => setC((x) => normalise({ ...x, ...patch }));
   const about = modeOf(service) === c.mode ? service : "";
@@ -30,6 +32,7 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
     const form = ev.currentTarget, data = new FormData(form);
     const fail = (e: EnquiryErrors) => { setErrors(e); ([...form.elements].find((x) => (x as HTMLInputElement).name in e) as HTMLElement | undefined)?.focus(); };
     const found = validateEnquiry(readEnquiry((k) => data.get(k)));
+    if (!c.property) found.property = "Choose the type of property.";
     if (Object.keys(found).length) return fail(found);
     setErrors({});
     // Opened now, while the click still counts, or browsers would block it.
@@ -59,11 +62,16 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
             <Tiles legend="Type of project" name="mode" options={["Construction", "Interiors"]} value={c.mode === "interiors" ? "Interiors" : "Construction"} onChange={(m) => set({ mode: m === "Interiors" ? "interiors" : "construction" })}
               picture={(o) => { const Icon = o === "Interiors" ? Sofa : Building2; return <Icon aria-hidden="true" className="size-6" strokeWidth={1.6} />; }} />
             <Pills legend="Where?" name="city" options={AREAS[c.mode]} value={c.location} onChange={(location) => set({ location })} />
-            <Pills legend={<>Which plan?<Optional /></>} name="pack" options={PACKS[c.mode]} value={c.pack} onChange={(pack) => set({ pack })} />
+            <Pills legend="What is it for?" name="property" options={PROPERTIES} value={c.property ?? ""} error={errors.property} onChange={(property) => { set({ property }); setErrors((e) => ({ ...e, property: undefined })); }} />
+            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">
+              <Choice label="Floors" name="floors" options={[UNSURE, ...FLOORS]} value={c.floors ? floorName(c.floors) : UNSURE} onChange={(f) => set({ floors: FLOORS.indexOf(f) + 1 || undefined })} />
+              <label className="grid gap-2 font-medium">Area (sq yards)<Input name="yards" inputMode="numeric" autoComplete="off" value={area} placeholder="Like 200" className="font-normal" onChange={(e) => setArea(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+              <div className="max-sm:col-span-2"><Choice label="Plan" name="pack" options={[UNSURE, ...PACKS[c.mode]]} value={c.pack || UNSURE} onChange={(pack) => set({ pack })} /></div>
+            </div>
             <div className="grid items-start gap-5 sm:grid-cols-2">{contact("Your name", "name", { autoComplete: "name" })}{contact("Phone number", "phone", { type: "tel", autoComplete: "tel" })}</div>
-            <label className="grid gap-2 font-medium"><span>Anything else?<Optional /></span><Textarea name="description" rows={1} maxLength={3000} defaultValue={start.area ? `Area: ${yards(start.area)}` : undefined} placeholder="Plot size, rooms or your idea" className="min-h-12 py-2.5 font-normal" /></label>
+            <label className="grid gap-2 font-medium"><span>Anything else?<Optional /></span><Textarea name="description" rows={1} maxLength={3000} placeholder="Rooms, timing or your idea" className="min-h-12 py-2.5 font-normal" /></label>
             <input type="hidden" name="type" value={about} />
-            <input type="hidden" name="requirements" value={toQuery(c)} />
+            <input type="hidden" name="requirements" value={toQuery({ ...c, area: Number(area) || undefined })} />
             <div className="hidden" aria-hidden="true"><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             {errors.form && <p role="alert" className="text-destructive">{errors.form}</p>}
             <div><Button type="submit" size="lg" disabled={busy} className="w-full">{busy ? "Sending" : whatsapp ? <><WhatsAppLogo className="size-5" />Send on WhatsApp</> : "Send"}</Button>

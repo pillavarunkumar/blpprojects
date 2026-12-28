@@ -4,7 +4,7 @@ export const STATUSES = ["New", "Contacted", "Meeting booked", "Quoted", "Won", 
 export type Status = (typeof STATUSES)[number];
 export const FIELDS = ["name", "phone", "email", "request", "location", "type", "budget", "area", "start", "meeting", "description", "requirements"] as const;
 export type EnquiryInput = Record<(typeof FIELDS)[number], string>;
-export type EnquiryErrors = Partial<Record<keyof EnquiryInput | "file" | "form", string>>;
+export type EnquiryErrors = Partial<Record<keyof EnquiryInput | "property" | "file" | "form", string>>;
 export interface Enquiry {
   id: number; ref: string; created: string; status: Status; notes: string;
   name: string; phone: string; email: string; request: string; location: string; type: string;
