@@ -1,9 +1,8 @@
 "use client";
 import { useId } from "react";
 import { motion } from "motion/react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 /** One choice from a few. Real radio buttons, with a pill that slides to the chosen one. */
@@ -34,39 +33,25 @@ export function Choice({ label, name, options, value, defaultValue, onChange }: 
       </Select></div>
   );
 }
-/** The small round tick on a chosen card. */
-export const Tick = ({ className = "" }: { className?: string }) => <span aria-hidden="true" className={`grid size-6 shrink-0 scale-75 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition duration-300 group-has-checked:scale-100 group-has-checked:opacity-100 ${className}`}><Check className="size-3.5" strokeWidth={3} /></span>;
-export const CARD = "group relative cursor-pointer rounded-2xl border bg-card transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring";
 const TAP = "absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] opacity-0";
 
-/** Choices you can see all at once and tap: real radio buttons drawn as cards, with a picture when there is one. */
-export function Tiles({ legend, name, options, value, onChange, picture, className = "grid-cols-2 sm:grid-cols-4" }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void; picture: (option: string, i: number) => React.ReactNode; className?: string }) {
+/** A main choice between a few: real radio buttons drawn as wide buttons with an icon. */
+export function Tiles({ legend, name, options, value, onChange, picture }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void; picture: (option: string) => React.ReactNode }) {
   return (
-    <fieldset className="min-w-0"><legend className="mb-3 font-medium">{legend}</legend>
-      <div className={`grid gap-3 ${className}`}>{options.map((o, i) => (
-        <label key={o} className={`${CARD} flex flex-col gap-3 p-4`}><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className={TAP} />
-          <span className="flex h-7 items-center justify-between text-primary">{picture(o, i)}<Tick /></span><span className="font-medium text-heading">{o}</span></label>))}</div>
+    <fieldset className="min-w-0"><legend className="sr-only">{legend}</legend>
+      <div className="grid grid-cols-2 gap-3">{options.map((o) => (
+        <label key={o} className="group relative flex cursor-pointer items-center gap-2 rounded-2xl border bg-card px-2 py-3.5 transition max-[400px]:justify-center min-[401px]:px-4 duration-300 hover:border-primary has-checked:border-primary has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring sm:gap-3 sm:p-4"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className={TAP} />
+          <span className="text-primary">{picture(o)}</span><span className="font-semibold text-heading">{o}</span>
+          <span aria-hidden="true" className="ml-auto grid size-6 shrink-0 scale-75 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition duration-300 group-has-checked:scale-100 group-has-checked:opacity-100 max-[400px]:hidden"><Check className="size-3.5" strokeWidth={3} /></span></label>))}</div>
     </fieldset>
   );
 }
 /** Short choices as pills. */
-export function Pills({ legend, name, options, value, onChange }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void }) {
+export function Pills({ legend, name, options, value, onChange }: { legend: React.ReactNode; name: string; options: readonly string[]; value: string; onChange: (v: string) => void }) {
   return (
-    <fieldset className="min-w-0"><legend className="mb-3 font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-2.5">{options.map((o) => (
-        <label key={o} className="relative cursor-pointer rounded-full border bg-card px-5 py-2.5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className={TAP} />{o}</label>))}</div>
+    <fieldset className="min-w-0"><legend className="mb-2.5 font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">{options.map((o) => (
+        <label key={o} className="relative cursor-pointer rounded-full border bg-card px-4 py-2 sm:px-5 transition duration-300 hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"><input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className={TAP} />{o}</label>))}</div>
     </fieldset>
-  );
-}
-/** A count changed with two large buttons. */
-export function Stepper({ label, value, limits: [min, max], show = String, onChange }: { label: string; value: number; limits: readonly [number, number]; show?: (n: number) => string; onChange: (n: number) => void }) {
-  const id = useId();
-  return (
-    <div role="group" aria-labelledby={id}><p id={id} className="mb-3 font-medium">{label}</p>
-      <div className="flex max-w-72 items-center justify-between gap-2 rounded-2xl border bg-card p-1.5">
-        <Button type="button" variant="secondary" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="size-11 rounded-xl"><Minus className="size-4" /></Button>
-        <output aria-live="polite" className="font-semibold text-heading">{show(value)}</output>
-        <Button type="button" variant="secondary" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="size-11 rounded-xl"><Plus className="size-4" /></Button>
-      </div></div>
   );
 }

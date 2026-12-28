@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Mail, Phone } from "lucide-react";
 import { modeOf } from "@/models/content";
 import { normalise } from "@/models/requirements";
-import { SAVES } from "@/models/server/db";
 import { getStudio } from "@/models/server/settings";
 import { showPhone, telLink, waLink } from "@/presenters/whatsapp";
 import { Title } from "@/views/arrive";
@@ -14,7 +13,7 @@ export const metadata: Metadata = { title: "Contact us", description: "Tell BLP 
 export default async function Page({ searchParams }: PageProps<"/contact">) {
   const q = await searchParams, s = await getStudio(), service = typeof q.type === "string" ? q.type : "", mode = modeOf(service);
   const start = normalise(mode ? { ...q, mode } : q);
-  return <><ContactForm key={service + start.mode} start={start} service={service} whatsapp={!!waLink(s.whatsapp)} files={SAVES}>
+  return <><ContactForm key={service + start.mode} start={start} service={service} whatsapp={!!waLink(s.whatsapp)}>
       <p className="title-3 text-heading">Prefer to talk?</p>
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-3 sm:flex">{s.phone && <ButtonLink href={telLink(s.phone)} look="outline" className="max-sm:px-3"><Phone aria-hidden="true" className="size-4" />{showPhone(s.phone)}</ButtonLink>}{s.email && <ButtonLink href={`mailto:${s.email}`} look="outline" className="max-sm:px-3"><Mail aria-hidden="true" className="size-4" />Email us</ButtonLink>}</div>
     </ContactForm>

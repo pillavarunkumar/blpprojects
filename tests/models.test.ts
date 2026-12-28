@@ -13,13 +13,15 @@ import { presentEnquiry } from "../src/presenters/enquiry.ts";
 import type { Enquiry } from "../src/models/enquiry.ts";
 
 test("requirements survive a link, and bad values are made safe", () => {
-  for (const q of [{ area: 275, floors: 2, pack: "Premium", start: "Later" }, { mode: "interiors", addons: ["Lighting", "Wardrobes"], bedrooms: 4 }]) {
+  for (const q of [{ location: "Anakapalli", pack: "Premium" }, { mode: "interiors", location: "Hyderabad" }, {}]) {
     const c = normalise(q);
     assert.deepEqual(normalise(Object.fromEntries(new URLSearchParams(toQuery(c)))), c);
   }
   const bad = normalise({ area: "-5", pack: "__proto__", location: "constructor", floors: "abc", addons: "toString", start: "<b>" });
-  assert.deepEqual([bad.area, bad.pack, bad.floors, bad.addons, bad.start], [10, "Basic", 1, [], "Not sure yet"]);
-  assert.deepEqual(describe(normalise({ floors: 3 })), [["Property", "House"], ["Package", "Basic"], ["Type of work", "New build"], ["Floors", "G+2"]]);
+  assert.deepEqual([bad.area, bad.pack, bad.floors, bad.addons, bad.start], [10, "", 1, [], "Not sure yet"]);
+  assert.deepEqual(describe(normalise({ floors: 3 })), [["Floors", "G+2"]]);
+  assert.deepEqual(describe(normalise({ property: "Office", pack: "Luxury" })), [["Property", "Office"], ["Plan", "Luxury"]]);
+  assert.deepEqual(describe(normalise({})), []); // Nothing is shown that nobody answered.
   assert.deepEqual(PACKS.construction, ["Basic", "Standard", "Premium", "Luxury"]);
   assert.deepEqual(describe(normalise({ mode: "interiors", addons: "Lighting" })).at(-1), ["Include", "Lighting"]);
 });
