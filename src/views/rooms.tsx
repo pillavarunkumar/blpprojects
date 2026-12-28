@@ -7,8 +7,8 @@ import { ROOMS } from "@/models/content";
 import { cn } from "@/lib/utils";
 
 /** Six rooms side by side. Choosing one opens it and narrows the others. */
-export function Rooms() {
-  const [id, setId] = useState("hall");
+export function Rooms({ first = "hall" }: { first?: string }) {
+  const [id, setId] = useState(first);
   return (
     <div className="flex h-[36rem] flex-col gap-2 lg:h-[26rem] lg:flex-row lg:gap-3">
       {ROOMS.map((r) => {
@@ -21,7 +21,7 @@ export function Rooms() {
             </button>
             <div id={`room-${r.id}`} hidden={!on}>
               {on && <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.45, ease: "easeOut" }} className="absolute bottom-3 left-3 rounded-xl bg-background/95 px-5 py-3 right-auto lg:bottom-4 lg:left-4">
-                <h3 className="title-3"><Link href={`/services#${r.serviceId}`} className="textlink">{r.label}</Link></h3>
+                <h3 className="title-3"><Link href={`/interiors?service=${r.serviceId}#${r.serviceId}`} className="textlink">{r.label}</Link></h3>
               </motion.div>}
             </div>
           </div>

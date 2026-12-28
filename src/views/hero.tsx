@@ -41,10 +41,10 @@ export function Hero({ projects }: { projects: ProjectView[] }) {
           <div className="focus-now mt-6 flex flex-wrap gap-3 lg:mt-8"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
         </div>
         {/* A corner cut from the frame, for where we work. */}
-        <dl className="hero-tab flex flex-col gap-x-10 gap-y-3 bg-background pt-5 max-lg:px-3 lg:absolute lg:bottom-0 lg:left-0 lg:flex-row lg:rounded-tr-[2rem] lg:pt-6 lg:pr-10 lg:pl-8">
-          {SERVICE_GROUPS.map((g) => <div key={g.id}><dt className="title-3">{g.title}</dt><dd className="text-muted-foreground">{g.areas.join(", ")}</dd></div>)}
+        <dl className="hero-tab flex flex-col gap-x-10 gap-y-3 bg-background pt-5 max-lg:px-3 lg:absolute lg:bottom-0 lg:left-0 lg:flex-row lg:rounded-tr-[2rem] lg:pt-6 lg:pr-10 lg:pl-7">
+          {SERVICE_GROUPS.map((g) => <div key={g.id}><dt className="title-3"><Link href={`/${g.id}`} className="textlink">{g.title}</Link></dt><dd className="text-muted-foreground">{g.areas.join(", ")}</dd></div>)}
         </dl>
-        {now && <div className="absolute top-4 right-4 flex items-end gap-3 lg:top-auto lg:right-24 lg:bottom-6">
+        {now && <div className="absolute top-4 right-4 flex items-end gap-3 lg:max-xl:flex-col lg:top-auto lg:right-24 lg:bottom-6">
           <div className="flex items-center gap-1 rounded-full bg-background/95 py-0.5 pr-1 pl-4"><Link href={now.href} className="textlink">{now.name}</Link>
             {n > 1 && <Button className="motion-reduce:hidden" variant="ghost" size="icon" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}</Button>}</div>
           {n > 1 && <button type="button" onClick={() => setI((i + 1) % n)} aria-label={`Show next project, ${next.name}`} className="group relative hidden w-28 overflow-hidden rounded-2xl border-4 border-background bg-background outline-offset-2 lg:block">

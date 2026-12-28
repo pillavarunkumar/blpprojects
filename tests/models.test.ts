@@ -75,6 +75,7 @@ test("the menu lists every service once", () => {
   const all = SERVICE_MENU.flatMap((g) => g.items);
   assert.deepEqual(SERVICE_MENU.map((g) => [g.title, g.items.length]), [["Construction", 11], ["Interiors", 4]]);
   assert.deepEqual(all.map((s) => s.label).sort(), SERVICES.map((s) => s.name).sort());
+  assert.deepEqual(SERVICE_MENU.map((g) => g.href), ["/construction", "/interiors"]); // Each has its own page.
   for (const s of SERVICES) assert.ok(all.some((m) => m.href.endsWith("#" + s.id)), s.name);
 });
 

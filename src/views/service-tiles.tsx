@@ -10,11 +10,11 @@ export function ServiceTiles() {
     <div className="grid gap-10 lg:gap-12">
       {SERVICE_GROUPS.map((g) => (
         <div key={g.id}>
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8"><h3 className="title-3"><Link href={`/services?show=${g.id}`} className="textlink">{g.title}</Link></h3><p className="text-muted-foreground">{g.areas.join(", ")}</p></div>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8"><h3 className="title-3"><Link href={`/${g.id}`} className="textlink">{g.title}</Link></h3><p className="text-muted-foreground">{g.areas.join(", ")}</p></div>
           <Arrive><ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
             {g.fields.map((f, i) => (
               <li key={f.title} className="focus-word" style={{ "--i": i * 2 } as React.CSSProperties}>
-                <Link href={`/services?show=${g.id}&service=${f.items[0].id}#${f.items[0].id}`} className="tile group relative isolate block h-66 overflow-hidden rounded-2xl bg-card p-4 outline-offset-4 sm:h-84 lg:h-88 lg:p-6">
+                <Link href={`/${g.id}?service=${f.items[0].id}#${f.items[0].id}`} className="tile group relative isolate block h-66 overflow-hidden rounded-2xl bg-card p-4 outline-offset-4 sm:h-84 lg:h-88 lg:p-6">
                   <span aria-hidden="true" className="tile-fill absolute inset-0 -z-20" /><span aria-hidden="true" className="tile-disc absolute -z-10" />
                   <span className="tile-art absolute -z-10"><Image src={f.art} alt="" fill sizes="(min-width: 1024px) 17rem, 48vw" className="object-contain object-bottom-right" /></span>
                   <span className="title-3 block text-heading transition-colors duration-500 group-hover:text-white group-focus-visible:text-white">{f.title}</span>

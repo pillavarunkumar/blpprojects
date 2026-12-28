@@ -35,10 +35,9 @@ const MENU_ORDER = [
 ];
 /** The menu, grouped by type of work. */
 export const SERVICE_MENU = SERVICE_GROUPS.map((g) => ({
-  title: g.title, href: `/services?show=${g.id}`,
-  items: MENU_ORDER.filter((n) => g.items.some((i) => i.name === n)).map((label) => ({ href: `/services?service=${slugify(label)}#${slugify(label)}`, label })),
+  title: g.title, href: `/${g.id}`,
+  items: MENU_ORDER.filter((n) => g.items.some((i) => i.name === n)).map((label) => ({ href: `/${g.id}?service=${slugify(label)}#${slugify(label)}`, label })),
 }));
-export const SERVICE_LINKS = SERVICE_GROUPS.map((g) => ({ href: `/services?show=${g.id}`, label: g.title }));
 /** Where we take on a service. Anything unrecognised gets the full list. */
 export const areasFor = (service: string): string[] => SERVICE_GROUPS.find((g) => g.items.some((i) => i.name === service))?.areas ?? ALL_AREAS;
 /** The type of work a service belongs to, or nothing if we do not know the service. */
@@ -55,6 +54,19 @@ export const ROOMS = [
   { id: "hall", label: "Hall", service: "False Ceiling & Lighting Design", photo: "/photos/blp-arch-4k.jpg", alt: "Hall by BLP with a lit marble arch and patterned screen" },
   { id: "tv-wall", label: "TV wall", service: "Interior Design & Execution", photo: "/photos/blp-tv-wall-4k.jpg", alt: "Dark slatted TV wall by BLP with light strips" },
 ].map((r) => ({ ...r, serviceId: slugify(r.service) }));
+
+/** One living room, from a BLP post in April 2025. */
+export const MAKEOVER = {
+  before: { src: "/photos/blp-living-before-4k.jpg", alt: "Bare hall with unfinished walls and a balcony opening" },
+  after: { src: "/photos/blp-living-4k.jpg", alt: "The same hall with a sofa, wood shelves and a lit ceiling" },
+};
+/** How a building goes up, in photos from BLP sites. */
+export const STAGES = [
+  { title: "Slab", photo: "/photos/blp-slab-4k.jpg", alt: "BLP site team casting a concrete slab" },
+  { title: "Structure", photo: "/photos/blp-pm-palem-4k.jpg", alt: "PM Palem site with the floors going up" },
+  { title: "Finishing", photo: "/photos/blp-scaffold-4k.jpg", alt: "Painted building with scaffolding around it" },
+  { title: "Ready", photo: "/photos/blp-anakapalli-4k.jpg", alt: "Finished BLP building in Anakapalli" },
+];
 
 /** Taken from BLP's own Instagram and Facebook pages, December 2026. Update "sites" as work moves on. */
 export const ABOUT = {
@@ -83,7 +95,7 @@ export const FAQ: [string, string][] = [
   ["Where do you work?", WHERE.join(" ")],
   ["Can you build and do the interiors?", "Yes, in Visakhapatnam one team can do both."],
   ["Can I see the design first?", "Yes. We make 2D floor plans and 3D views before work starts."],
-  ["How do I share my floor plan?", "Add it on the Contact page, under More details."],
+  ["How do I share my floor plan?", "Send it to us on WhatsApp after you share your details."],
 ];
 
 export const BROCHURES = [

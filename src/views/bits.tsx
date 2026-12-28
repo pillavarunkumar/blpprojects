@@ -29,14 +29,14 @@ export function PageHead({ title, children, photo, position }: { title: string; 
   );
 }
 /** The last word on a page: what to do next, beside a photo that is left clear. */
-export function Invite({ title, text = "Share a few details and we will contact you.", photo = "/photos/blp-anakapalli-4k.jpg", alt = "" }: { title: string; text?: string; photo?: string; alt?: string }) {
+export function Invite({ title, text = "Share a few details and we will contact you.", photo = "/photos/blp-anakapalli-4k.jpg", alt = "", contact = "/contact", more = ["/projects", "See projects"] }: { title: string; text?: string; photo?: string; alt?: string; contact?: string; more?: [href: string, label: string] }) {
   return (
     <section className="mx-auto max-w-[96rem] px-3 pb-3 md:px-5 md:pb-5">
       <div className="sunbeam @container grid overflow-hidden rounded-[1.75rem] bg-secondary lg:grid-cols-[5fr_7fr] lg:rounded-[2.25rem]">
         <div className="order-2 flex flex-col justify-center px-5 py-9 md:px-7 md:py-10 lg:order-1 lg:py-14 lg:pr-10 lg:pl-[max(1.75rem,calc((100cqw-72rem)/2))]">
           <Title text={title} tint={title.split(" ").length > 3 ? 2 : 1} className="title-1 max-w-[14ch]" />
           <p className="mt-4 max-w-[34ch] text-lg">{text}</p>
-          <div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/contact">Contact us</ButtonLink><ButtonLink href="/projects" look="outline">See projects</ButtonLink></div>
+          <div className="mt-7 flex flex-wrap gap-3"><ButtonLink href={contact}>Contact us</ButtonLink><ButtonLink href={more[0]} look="outline">{more[1]}</ButtonLink></div>
         </div>
         <Photo src={photo} alt={alt} sizes="(min-width: 1024px) 42rem, 100vw" className="order-1 aspect-[4/3] rounded-none rounded-bl-[4rem] md:aspect-[2/1] lg:order-2 lg:aspect-auto lg:min-h-[25rem] lg:rounded-bl-none lg:rounded-tl-[7rem]" />
       </div>

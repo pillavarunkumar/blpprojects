@@ -34,7 +34,7 @@ function Accounts({ s }: { s: Studio }) {
   return <>{waLink(s.whatsapp) && <Account name="WhatsApp" href={waLink(s.whatsapp, HELLO)} />}<Account name="Instagram" href={s.instagram} /><Account name="Facebook" href={s.facebook} /></>;
 }
 
-const LINKS = [["/projects", "Projects"], ["/services", "Services"], ["/contact", "Contact"]];
+const LINKS = [["/", "Home"], ["/projects", "Projects"], ["/services", "Services"], ["/about", "About"], ["/contact", "Contact"]];
 /** Every column has a heading and a short list, so they all line up. */
 function Column({ title, href, className = "", children }: { title: string; href?: string; className?: string; children: React.ReactNode }) {
   return <div className={`grid min-w-0 content-start justify-items-start gap-2 ${className}`}><h2 className="title-3 mb-2">{href ? <Link href={href} className="hover:underline">{title}</Link> : title}</h2>{children}</div>;
@@ -50,7 +50,7 @@ export async function Footer() {
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-10 md:grid-cols-4 lg:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))] lg:gap-x-10">
           <Column title="Contact" className="col-span-full lg:col-span-1"><Reach s={s} /></Column>
-          {SERVICE_GROUPS.map((g) => <Column key={g.id} title={g.title} href={`/services?show=${g.id}`}>{g.areas.map((a) => <span key={a}>{a}</span>)}</Column>)}
+          {SERVICE_GROUPS.map((g) => <Column key={g.id} title={g.title} href={`/${g.id}`}>{g.areas.map((a) => <span key={a}>{a}</span>)}</Column>)}
           <Column title="Pages">{LINKS.map(([h, l]) => <Link key={h} href={h} className="hover:underline">{l}</Link>)}</Column>
           <Column title="Connect"><Accounts s={s} /></Column>
         </div>

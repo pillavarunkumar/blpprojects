@@ -1,3 +1,4 @@
+import { MAKEOVER } from "@/models/content";
 import { listProjects } from "@/models/server/projects";
 import { listReviews } from "@/models/server/reviews";
 import { getStudio } from "@/models/server/settings";
@@ -16,8 +17,6 @@ import { Reviews } from "@/views/reviews";
 import { Rooms } from "@/views/rooms";
 import { ServiceTiles } from "@/views/service-tiles";
 
-/** One living room, from a BLP post in April 2025. */
-const BEFORE = { src: "/photos/blp-living-before-4k.jpg", alt: "Bare hall with unfinished walls and a balcony opening" }, AFTER = { src: "/photos/blp-living-4k.jpg", alt: "The same hall with a sofa, wood shelves and a lit ceiling" };
 /** A section's title, with one plain sentence beside it. */
 const Head = ({ text, tint, children }: { text: string; tint: number; children: React.ReactNode }) => <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-2 lg:mb-9"><Title text={text} tint={tint} /><p className="text-muted-foreground lg:text-lg">{children}</p></div>;
 export default async function Home() {
@@ -31,7 +30,7 @@ export default async function Home() {
       {projects.length > 0 && <section className="section overflow-x-clip pt-0"><div className="wrap"><Title text="Our work, up close" tint={2} className="text-center" /><p className="mt-3 mb-6 text-center text-muted-foreground lg:text-lg">Homes and workplaces we have worked on.</p></div><ProjectStage projects={projects} />
         <p className="mt-3 text-center"><ButtonLink href="/projects" look="outline">All projects</ButtonLink></p></section>}
       <section className="wrap section pt-0"><Head text="Step into a room" tint={2}>Choose a room to open it.</Head><Rooms /></section>
-      <section className="wrap section pt-0"><Head text="Before and after" tint={2}>One living room. Drag to compare.</Head><Compare before={BEFORE} after={AFTER} />
+      <section className="wrap section pt-0"><Head text="Before and after" tint={2}>One living room. Drag to compare.</Head><Compare {...MAKEOVER} />
       </section>
       {reviews.length > 0 && <section className="section bg-muted"><div className="wrap"><Reviews reviews={reviews} /></div></section>}
       <section className={`wrap section grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-20 ${reviews.length ? "" : "pt-0"}`}><div><Title text="Good to know" tint={2} /><p className="mt-3 text-muted-foreground lg:text-lg">Something else on your mind?</p><ButtonLink href="/contact" look="outline" className="mt-5">Ask us</ButtonLink></div><Faq /></section>
