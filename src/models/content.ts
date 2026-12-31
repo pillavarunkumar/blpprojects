@@ -98,6 +98,12 @@ export const PHOTO_ALT: Record<string, string> = Object.fromEntries([...SERVICE_
 /** BLP's own work, for the arch on the home page. */
 export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch", "anakapalli", "kitchen", "arch-cabinet", "ceiling", "indhu"].map((x) => `/photos/blp-${x}-4k.jpg`);
 
+/** Offer posters on the Contact page, in order. They are for construction, so they never show for interiors. Take one out when its offer ends. */
+export interface Offer { photo: string; alt: string }
+export const OFFERS: Offer[] = [
+  { photo: "/offers/construction-1699.jpg", alt: "Construction offer, only in Vizag: starting at ₹1,699 per sq ft. Call 9121423338 or 9052453818." },
+  { photo: "/offers/construction-1699-launch.jpg", alt: "Construction offer launch: ₹1699 per sq ft. Dream home, now more affordable. Call 9121423338 or 9052453818." },
+];
 export const FAQ: [string, string][] = [
   ["Where do you work?", WHERE.join(" ")],
   ["Can you build and do the interiors?", "Yes, in Visakhapatnam one team can do both."],

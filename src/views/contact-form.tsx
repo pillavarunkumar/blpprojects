@@ -1,25 +1,26 @@
 "use client";
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Building2, Sofa } from "lucide-react";
 import { sendEnquiry } from "@/app/(site)/contact/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { modeOf } from "@/models/content";
+import { modeOf, OFFERS } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
 import { AREAS, normalise, PACKS, PROPERTIES, ROOMS_AND_FITTINGS, START, toQuery, type Requirements } from "@/models/requirements";
 import { floorName, homeSize } from "@/presenters/requirements";
 import { Rise } from "./bits";
 import { Choice, PillChecks, Pills, Tiles } from "./controls";
-import { ModePhoto } from "./mode-photo";
+import { Offers } from "./offers";
 import { WA_KEY } from "./whatsapp-button";
 import { WhatsAppLogo } from "./whatsapp-logo";
 
 const UNSURE = "Not sure", FLOORS = Array.from({ length: 11 }, (_, i) => floorName(i + 1)), HOMES = [1, 2, 3, 4, 5].map(homeSize);
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>;
 
-/** One short form on one screen: what, where, and how to reach the client. The photo follows the choice. */
+/** One short form on one screen: what, where, and how to reach the client. Construction offers sit beside it; interiors get a room photo instead. */
 export function ContactForm({ start, service, whatsapp, children }: { start: Requirements; service: string; whatsapp: boolean; children?: React.ReactNode }) {
   const router = useRouter();
   const [c, setC] = useState(start), [busy, startTransition] = useTransition();
@@ -80,9 +81,10 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
             <div><Button type="submit" size="lg" disabled={busy} className="w-full">{busy ? "Sending" : whatsapp ? <><WhatsAppLogo className="size-5" />Send on WhatsApp</> : "Send"}</Button>
               {whatsapp && <p className="mt-3 text-center text-base text-muted-foreground">WhatsApp opens with your details. Press send there.</p>}</div>
           </form>
-          <div className="relative order-1 h-44 overflow-hidden rounded-[1.4rem] sm:h-60 lg:order-2 lg:h-auto lg:rounded-3xl">
-            <ModePhoto mode={c.mode} sizes="(min-width: 1024px) 34rem, 100vw" className="absolute inset-0" />
-            <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-card p-5 shadow-lg shadow-foreground/15 max-lg:hidden">{children}</div>
+          <div className="order-1 flex min-w-0 flex-col gap-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
+            {c.mode === "interiors" ? <div className="relative h-44 overflow-hidden rounded-[1.4rem] bg-secondary sm:h-60 lg:aspect-[1213/1298] lg:h-auto lg:rounded-3xl"><Image src="/photos/contact-living-4k.jpg" alt="" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" /></div>
+              : OFFERS.length > 0 && <Offers offers={OFFERS} sizes="(min-width: 1024px) 34rem, 100vw" className="w-full rounded-[1.4rem] max-lg:mx-auto max-lg:max-w-lg lg:rounded-3xl" />}
+            <div className="rounded-3xl bg-card p-6 max-lg:hidden">{children}</div>
           </div>
           <div className="order-3 px-3 pt-3 pb-5 lg:hidden">{children}</div>
         </div>
