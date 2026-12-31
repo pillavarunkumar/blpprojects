@@ -16,17 +16,13 @@ const WIDTH: Record<number, string> = { 1: "w-full", 2: "w-[86%] md:w-[calc((100
 
 const SPEED = 32; // pixels a second
 
-/** Clients' own words, one card each. The row drifts slowly to the right, and waits while someone reads or swipes. */
+/** Clients' own words, one card each. The row drifts slowly to the left, and waits while someone reads or swipes. */
 export function Reviews({ reviews }: { reviews: Review[] }) {
   const row = useRef<HTMLUListElement>(null);
   // Enough cards to go round: they are drawn twice, so the row never runs out.
   const n = reviews.length, loop = n > 3, still = useReducedMotion();
   const waitUntil = useRef(0), over = useRef(false);
   const drifting = loop && !still;
-  useEffect(() => {
-    const el = row.current;
-    if (loop && el) el.scrollLeft = (el.children[n] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
-  }, [loop, n]);
   useEffect(() => {
     const el = row.current;
     if (!drifting || !el) return;
@@ -36,8 +32,9 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
       last = now;
       if (over.current || now < waitUntil.current || el.matches(":focus-visible")) at = el.scrollLeft;
       else {
-        at -= (SPEED * passed) / 1000;
-        if (at <= 0) at += (el.children[n] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+        const lap = (el.children[n] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+        at += (SPEED * passed) / 1000;
+        if (at >= lap) at -= lap;
         el.scrollLeft = at;
       }
       frame = requestAnimationFrame(step);
