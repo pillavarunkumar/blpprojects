@@ -4,6 +4,7 @@ import { normalise, PACKS, toQuery } from "../src/models/requirements.ts";
 import { csvCell, readEnquiry, validateContact, validateEnquiry } from "../src/models/enquiry.ts";
 import { slugify } from "../src/models/project.ts";
 import { areasFor, BROCHURES, mainService, modeOf, ROOMS, SERVICE_MENU, SERVICES } from "../src/models/content.ts";
+import { shouldWelcome } from "../src/models/welcome.ts";
 import { makePdf } from "../src/models/pdf.ts";
 import { brochureBlocks } from "../src/presenters/brochure.ts";
 import { checkReview, putReview, ratingOf, starsOf } from "../src/models/review.ts";
@@ -13,6 +14,13 @@ import { presentEnquiry } from "../src/presenters/enquiry.ts";
 import { businessData, HOME_META, projectMeta, serviceData, sharePhoto, trailData } from "../src/presenters/seo.ts";
 import type { Enquiry } from "../src/models/enquiry.ts";
 
+test("the welcome shows once, and ends after 11:59 PM on 1 January in India", () => {
+  const at = (t: string) => Date.parse(`${t}+05:30`);
+  assert.equal(shouldWelcome(at("2026-12-31T13:00:00"), null), true);
+  assert.equal(shouldWelcome(at("2026-12-31T13:00:00"), "1"), false);
+  assert.equal(shouldWelcome(at("2027-01-01T23:59:59"), null), true);
+  assert.equal(shouldWelcome(at("2027-01-02T00:00:00"), null), false);
+});
 test("requirements survive a link, and bad values are made safe", () => {
   for (const q of [{ location: "Anakapalli", pack: "Premium" }, { property: "Villa", floors: "3", area: "240", start: "In 1 to 3 months" }, { mode: "interiors", location: "Hyderabad", addons: "Wardrobes,Lighting", bedrooms: "2" }, {}]) {
     const c = normalise(q);
