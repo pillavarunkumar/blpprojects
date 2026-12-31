@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Building2, Sofa } from "lucide-react";
@@ -7,11 +7,12 @@ import { sendEnquiry } from "@/app/(site)/contact/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { modeOf, OFFERS } from "@/models/content";
+import { contactStart, modeOf, OFFERS } from "@/models/content";
 import { readEnquiry, validateEnquiry, type EnquiryErrors } from "@/models/enquiry";
 import { AREAS, normalise, PACKS, PROPERTIES, ROOMS_AND_FITTINGS, START, toQuery, type Requirements } from "@/models/requirements";
 import { floorName, homeSize } from "@/presenters/requirements";
 import { Rise } from "./bits";
+import { forgetChoice, readChoice } from "./contact-link";
 import { Choice, PillChecks, Pills, Tiles } from "./controls";
 import { Offers } from "./offers";
 import { WA_KEY } from "./whatsapp-button";
@@ -21,12 +22,20 @@ const UNSURE = "Not sure", FLOORS = Array.from({ length: 11 }, (_, i) => floorNa
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>;
 
 /** One short form on one screen: what, where, and how to reach the client. Construction offers sit beside it; interiors get a room photo instead. */
-export function ContactForm({ start, service, whatsapp, children }: { start: Requirements; service: string; whatsapp: boolean; children?: React.ReactNode }) {
+export function ContactForm({ start: linkStart, service: linkService, whatsapp, children }: { start: Requirements; service: string; whatsapp: boolean; children?: React.ReactNode }) {
   const router = useRouter();
+  const [{ start, service }] = useState(() => { const choice = readChoice(); return choice ? contactStart({ ...choice }) : { start: linkStart, service: linkService }; });
   const [c, setC] = useState(start), [busy, startTransition] = useTransition();
   const [area, setArea] = useState(start.area ? String(start.area) : "");
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const set = (patch: Partial<Requirements>) => setC((x) => normalise({ ...x, ...patch }));
+  // Older links still carry choices in the address. Once the form has them, the address goes back to plain /contact.
+  useEffect(() => {
+    forgetChoice();
+    const url = new URL(window.location.href);
+    for (const k of ["type", "mode", "location", "property", "area", "work", "floors", "bedrooms", "addons", "pack", "start"]) url.searchParams.delete(k);
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, []);
   const about = modeOf(service) === c.mode ? service : "";
   const submit = (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
@@ -82,7 +91,7 @@ export function ContactForm({ start, service, whatsapp, children }: { start: Req
               {whatsapp && <p className="mt-3 text-center text-base text-muted-foreground">WhatsApp opens with your details. Press send there.</p>}</div>
           </form>
           <div className="order-1 flex min-w-0 flex-col gap-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
-            {c.mode === "interiors" ? <div className="relative h-44 overflow-hidden rounded-[1.4rem] bg-secondary sm:h-60 lg:aspect-[1213/1298] lg:h-auto lg:rounded-3xl"><Image src="/photos/contact-living-4k.jpg" alt="" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" /></div>
+            {c.mode === "interiors" ? <div className="relative h-44 overflow-hidden rounded-[1.4rem] bg-secondary sm:h-60 lg:aspect-square lg:h-auto lg:rounded-3xl"><Image src="/photos/contact-living-4k.jpg" alt="" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" /></div>
               : OFFERS.length > 0 && <Offers offers={OFFERS} sizes="(min-width: 1024px) 34rem, 100vw" className="w-full rounded-[1.4rem] max-lg:mx-auto max-lg:max-w-lg lg:rounded-3xl" />}
             <div className="rounded-3xl bg-card p-6 max-lg:hidden">{children}</div>
           </div>

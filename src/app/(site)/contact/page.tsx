@@ -1,8 +1,7 @@
 import { pageMeta, trailData } from "@/presenters/seo";
 import { JsonLd } from "@/views/json-ld";
 import { Mail, Phone } from "lucide-react";
-import { modeOf } from "@/models/content";
-import { normalise } from "@/models/requirements";
+import { contactStart } from "@/models/content";
 import { getStudio } from "@/models/server/settings";
 import { showPhone, telLink, waLink } from "@/presenters/whatsapp";
 import { Title } from "@/views/arrive";
@@ -12,8 +11,7 @@ import { mapLink } from "@/views/footer";
 export const metadata = pageMeta({ title: "Contact Us in Visakhapatnam", description: "Tell BLP Luxury Projects about your construction or interior project. Call, WhatsApp or visit our office in Gopalapatnam, Visakhapatnam.", path: "/contact", photo: "/photos/contact-villa-4k.jpg" });
 /** Links can preselect the type of work, the area or a service. */
 export default async function Page({ searchParams }: PageProps<"/contact">) {
-  const q = await searchParams, s = await getStudio(), service = typeof q.type === "string" ? q.type : "", mode = modeOf(service);
-  const start = normalise(mode ? { ...q, mode } : q);
+  const { service, start } = contactStart(await searchParams), s = await getStudio();
   return <><JsonLd data={trailData(["Contact us", "/contact"])} /><ContactForm key={service + start.mode} start={start} service={service} whatsapp={!!waLink(s.whatsapp)}>
       <p className="title-3 text-heading">Prefer to talk?</p>
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-3 sm:flex">{s.phone && <ButtonLink href={telLink(s.phone)} look="outline" className="max-sm:px-3"><Phone aria-hidden="true" className="size-4" />{showPhone(s.phone)}</ButtonLink>}{s.email && <ButtonLink href={`mailto:${s.email}`} look="outline" className="max-sm:px-3"><Mail aria-hidden="true" className="size-4" />Email us</ButtonLink>}</div>

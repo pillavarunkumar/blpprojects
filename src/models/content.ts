@@ -1,4 +1,4 @@
-import { ALL_AREAS, AREAS, type Mode } from "./requirements.ts";
+import { ALL_AREAS, AREAS, normalise, type Mode } from "./requirements.ts";
 import { slugify } from "./project.ts";
 export const TAGLINE = "Crafting Spaces, Creating Dreams.", TRADES = "Construction | Interiors | Architecture";
 const names = (list: string[]) => list.slice(0, -1).join(", ") + " and " + list.at(-1);
@@ -42,6 +42,8 @@ export const SERVICE_MENU = SERVICE_GROUPS.map((g) => ({
 export const areasFor = (service: string): string[] => SERVICE_GROUPS.find((g) => g.items.some((i) => i.name === service))?.areas ?? ALL_AREAS;
 /** The type of work a service belongs to, or nothing if we do not know the service. */
 export const modeOf = (service: string): Mode | undefined => SERVICE_GROUPS.find((g) => g.items.some((i) => i.name === service))?.id as Mode | undefined;
+/** Where the Contact form starts, from a link or a choice made on another page. */
+export const contactStart = (q: { type?: unknown; [k: string]: unknown }) => { const service = typeof q.type === "string" ? q.type : "", mode = modeOf(service); return { service, start: normalise(mode ? { ...q, mode } : q) }; };
 /** The service to preselect when someone asks about a project. */
 export const mainService = (work: string): string => (work.toLowerCase() === "interiors" ? "Interior Design & Execution" : "Building Construction");
 export const SERVICES = SERVICE_GROUPS.flatMap((g) => g.items);
@@ -101,8 +103,9 @@ export const ARCH = ["slab", "living", "scaffold", "tv-wall", "pm-palem", "arch"
 /** Offer posters on the Contact page, in order. They are for construction, so they never show for interiors. Take one out when its offer ends. */
 export interface Offer { photo: string; alt: string }
 export const OFFERS: Offer[] = [
-  { photo: "/offers/construction-1699.jpg", alt: "Construction offer, only in Vizag: starting at ₹1,699 per sq ft. Call 9121423338 or 9052453818." },
-  { photo: "/offers/construction-1699-launch.jpg", alt: "Construction offer launch: ₹1699 per sq ft. Dream home, now more affordable. Call 9121423338 or 9052453818." },
+  { photo: "/offers/anniversary-offer.webp", alt: "30 years of excellence. Anniversary construction offer: ₹1,699 per sq ft. Call 9121423338 or 9052453818." },
+  { photo: "/offers/contact-us.webp", alt: "Contact us and let’s plan your home. Call 9121423338 or 9052453818, email blpluxuryprojects@gmail.com, or find @blp_luxury_projects on Instagram." },
+  { photo: "/offers/listen-design-build.webp", alt: "We listen. We design. We build. 3D design previews, materials you approve and on-site supervision. Call 9121423338 or 9052453818." },
 ];
 export const FAQ: [string, string][] = [
   ["Where do you work?", WHERE.join(" ")],

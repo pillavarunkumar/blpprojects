@@ -23,7 +23,7 @@ export function Offers({ offers, sizes, className }: { offers: Offer[]; sizes: s
   return (
     <div role="group" aria-roledescription="carousel" aria-label="Offers" className={cn("overflow-hidden bg-card", className)}
       onPointerEnter={(e) => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)}>
-      <motion.ul onPanEnd={swiped} className="relative aspect-[1213/1298] touch-pan-y overflow-hidden select-none">
+      <motion.ul onPanEnd={swiped} className="relative aspect-square touch-pan-y overflow-hidden select-none">
         {offers.map((o, i) => (
           <motion.li key={o.photo} aria-hidden={i !== at} className="absolute inset-0" initial={false}
             animate={{ x: i === at ? [`${way * 100}%`, "0%"] : i === was ? `${way * -100}%` : "100%" }} transition={{ duration: still || (i !== at && i !== was) ? 0 : 0.8, ease: [0.7, 0, 0.2, 1] }}>

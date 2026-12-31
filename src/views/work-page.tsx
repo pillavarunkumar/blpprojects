@@ -5,6 +5,7 @@ import { presentProject } from "@/presenters/project";
 import { serviceData, trailData } from "@/presenters/seo";
 import { Title } from "./arrive";
 import { ButtonLink, Invite, PageHead } from "./bits";
+import { ContactLink } from "./contact-link";
 import { JsonLd } from "./json-ld";
 import { ProjectCard } from "./project-card";
 import { ServiceCard } from "./service-card";
@@ -16,14 +17,14 @@ const TOP = {
 
 /** The page for one type of work. Its own story goes in the middle, as children. */
 export async function WorkPage({ mode, service, children }: { mode: Mode; service?: string | string[]; children: React.ReactNode }) {
-  const t = TOP[mode], g = SERVICE_GROUPS.find((x) => x.id === mode)!, contact = `/contact?mode=${mode}`;
+  const t = TOP[mode], g = SERVICE_GROUPS.find((x) => x.id === mode)!;
   const projects = (await listProjects()).filter((p) => p.discipline.toLowerCase() === mode).map(presentProject);
   return (
     <>
       <JsonLd data={trailData([g.title, `/${mode}`])} /><JsonLd data={serviceData(mode)} />
       <PageHead title={t.title} photo={t.photo}>
         <p>{t.line}</p><p className="mt-1 text-base text-muted-foreground">{g.areas.join(", ")}</p>
-        <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href={contact}>Contact us</ButtonLink>{projects.length > 0 && <ButtonLink href="#work" look="outline">See our work</ButtonLink>}</div>
+        <div className="mt-6 flex flex-wrap gap-3"><ContactLink button="default" choice={{ mode }}>Contact us</ContactLink>{projects.length > 0 && <ButtonLink href="#work" look="outline">See our work</ButtonLink>}</div>
       </PageHead>
       <section className="wrap pb-16 lg:pb-24"><Title text={`${mode === "construction" ? "Construction" : "Interior"} services`} tint={1} className="mb-6 lg:mb-8" />
         <div className="grid gap-5 md:grid-cols-2 lg:gap-7">{g.fields.map((f) => <ServiceCard key={f.title} f={f} chosen={typeof service === "string" ? service : undefined} />)}</div>
@@ -32,7 +33,7 @@ export async function WorkPage({ mode, service, children }: { mode: Mode; servic
       {projects.length > 0 && <section id="work" className="wrap section scroll-mt-16"><Title text={t.work} tint={1} className="mb-6 lg:mb-8" />
         <div className="grid gap-5 md:grid-cols-2 lg:gap-7">{projects.map((p) => <ProjectCard key={p.slug} p={p} />)}</div>
       </section>}
-      <Invite title={t.end} contact={contact} more={t.next} photo={t.last} />
+      <Invite title={t.end} choice={{ mode }} more={t.next} photo={t.last} />
     </>
   );
 }
