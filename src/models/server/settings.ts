@@ -10,7 +10,7 @@ export const setSetting = async (key: string, value: unknown) =>
   void (await query("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, JSON.stringify(value)));
 
 const STUDIO = {
-  phone: "9121423338", whatsapp: "9121423338", email: "blpluxuryprojects@gmail.com", instagram: "https://www.instagram.com/blp_luxury_projects", facebook: "https://www.facebook.com/share/1FCcutgwyB/", address: "3-17, Yellavanipalem, near Club Junction, Gopalapatnam, Visakhapatnam", hours: "", homes: 0, workplaces: 0, years: 30,
+  phone: "9121423338", whatsapp: "9121423338", email: "blpluxuryprojects@gmail.com", instagram: "https://www.instagram.com/blp_luxury_projects", facebook: "https://www.facebook.com/share/1FCcutgwyB/", address: "Door No. 10-105, Club Junction, Gopalapatnam, Visakhapatnam, Andhra Pradesh 530027", hours: "", homes: 0, workplaces: 0, years: 30,
   designLead: "", buildLead: "", review: "", reviewBy: "",
 };
 export type Studio = typeof STUDIO;

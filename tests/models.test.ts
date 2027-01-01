@@ -112,7 +112,9 @@ test("search details are complete, and never invent anything", () => {
   assert.equal(m.title, "A home: Residential interiors"); assert.equal(m.alternates?.canonical, "/projects/a-home");
   assert.match(sharePhoto("/photos/x.jpg"), /url=%2Fphotos%2Fx\.jpg&w=1200/); assert.equal(sharePhoto("https://x.test/a.jpg"), "https://x.test/a.jpg");
   const b = JSON.stringify(businessData({ address: "3-17, Gopalapatnam, Visakhapatnam", phone: "9121423338", email: "", instagram: "", facebook: "" }));
-  assert.match(b, /"streetAddress":"3-17, Gopalapatnam"/); assert.doesNotMatch(b, /rating|review|price/i);
+  assert.match(b, /"streetAddress":"3-17, Gopalapatnam"/); assert.doesNotMatch(b, /rating|review|price|postalCode/i);
+  const full = JSON.stringify(businessData({ address: "Door No. 10-105, Club Junction, Gopalapatnam, Visakhapatnam, Andhra Pradesh 530027", phone: "", email: "", instagram: "", facebook: "" }));
+  assert.match(full, /"streetAddress":"Door No. 10-105, Club Junction, Gopalapatnam","addressLocality":"Visakhapatnam","addressRegion":"Andhra Pradesh","postalCode":"530027"/);
   assert.deepEqual(serviceData("interiors").areaServed.map((a) => a.name), ["Visakhapatnam", "Vijayawada", "Hyderabad"]);
   assert.deepEqual(trailData(["Projects", "/projects"]).itemListElement.map((x) => x.position), [1, 2]);
 });

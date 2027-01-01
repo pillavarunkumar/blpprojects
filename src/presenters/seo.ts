@@ -31,7 +31,7 @@ export const businessData = (s: { address: string; phone: string; email: string;
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: BRAND, alternateName: "BLP", inLanguage: "en-IN", publisher: { "@id": BUSINESS } },
     {
       "@type": "GeneralContractor", "@id": BUSINESS, name: BRAND, legalName: `${BRAND} Private Limited`, slogan: TAGLINE, description: HOME_META.description, url: `${SITE_URL}/`, logo: full("/brand/logo.png"), image: full("/photos/social.jpg"),
-      address: { "@type": "PostalAddress", streetAddress: s.address.replace(/,\s*Visakhapatnam\s*$/i, ""), addressLocality: "Visakhapatnam", addressRegion: "Andhra Pradesh", addressCountry: "IN" },
+      address: { "@type": "PostalAddress", streetAddress: s.address.replace(/,\s*Visakhapatnam(,\s*Andhra Pradesh)?[\s,-]*(\d{6})?\s*$/i, ""), addressLocality: "Visakhapatnam", addressRegion: "Andhra Pradesh", postalCode: s.address.match(/\b\d{6}\s*$/)?.[0].trim(), addressCountry: "IN" },
       telephone: s.phone ? showPhone(s.phone) : undefined, email: s.email || undefined, sameAs: [s.instagram, s.facebook].filter(Boolean),
       areaServed: ALL_AREAS.map((name) => ({ "@type": "City", name })),
       employee: ABOUT.people.filter((p) => p.role.startsWith("CEO")).map((p) => ({ "@type": "Person", name: p.name, jobTitle: "CEO" })),
